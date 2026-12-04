@@ -661,6 +661,55 @@ MODELOS_PRONTOS = [
     {"nome": "Qwen 3.5 35B A3B", "repo": "unsloth/Qwen3.5-35B-A3B-GGUF", "arquivo": "Qwen3.5-35B-A3B-Q4_K_M.gguf",
      "visao": "mmproj-F16.gguf", "gb": 21.3, "placa_gb": 24, "grupo": "maior",
      "texto": "Muito grande. Precisa de placa de 24 GB e bastante RAM. Numa placa menor pode travar o PC."},
+    # --- chineses (Kimi, DeepSeek, GLM, MiMo...), cada um no grupo do seu tamanho. Os gigantes
+    # (Kimi K3, DeepSeek V4.1, GLM 5.3, MiniMax M3.1) ficam de fora: tem de 95 GB a 1.400 GB,
+    # so rodam em servidor ---
+    {"nome": "Hunyuan 7B (Tencent)", "repo": "bartowski/tencent_Hunyuan-7B-Instruct-GGUF",
+     "arquivo": "tencent_Hunyuan-7B-Instruct-Q6_K.gguf", "visao": None, "gb": 5.7, "placa_gb": 7,
+     "grupo": "recomendado", "so_fala": True,
+     "texto": "Da Tencent. Leve e rápido. Só vídeos com fala (não tem visão para gameplay)."},
+    {"nome": "DeepSeek R1 8B", "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+     "arquivo": "DeepSeek-R1-0528-Qwen3-8B-Q6_K.gguf", "visao": None, "gb": 6.3, "placa_gb": 8,
+     "grupo": "recomendado", "so_fala": True, "pensa": True,
+     "texto": "Da DeepSeek. Raciocina antes de responder: escolhe bem, mas é mais lento e às vezes "
+              "a resposta não fica pronta a tempo (o corte dá erro). Só vídeos com fala."},
+    {"nome": "InternVL 3.5 8B", "repo": "bartowski/OpenGVLab_InternVL3_5-8B-GGUF",
+     "arquivo": "OpenGVLab_InternVL3_5-8B-Q6_K.gguf", "visao": "mmproj-OpenGVLab_InternVL3_5-8B-f16.gguf",
+     "gb": 6.9, "placa_gb": 8, "grupo": "recomendado",
+     "texto": "Do Shanghai AI Lab. Muito bom em ver imagens (gameplay). Português razoável."},
+    {"nome": "MiMo V2.6 9B (Xiaomi)", "repo": "bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF",
+     "arquivo": "MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf", "visao": "mmproj-MiMo-V2.6-Distill-Qwen-9B-f16.gguf",
+     "gb": 8.1, "placa_gb": 10, "grupo": "recomendado",
+     "texto": "Da Xiaomi, feito em cima do Qwen 3.5 9B. Fala e gameplay (tem visão)."},
+    {"nome": "GLM 4.6V Flash", "repo": "unsloth/GLM-4.6V-Flash-GGUF",
+     "arquivo": "GLM-4.6V-Flash-Q6_K.gguf", "visao": "mmproj-F16.gguf", "gb": 9.4, "placa_gb": 11,
+     "grupo": "recomendado",
+     "texto": "Da Zhipu (Z.ai). Bom em texto e em ver imagens: fala e gameplay."},
+    {"nome": "Kimi VL A3B", "repo": "ggml-org/Kimi-VL-A3B-Thinking-2506-GGUF",
+     "arquivo": "Kimi-VL-A3B-Thinking-2506-Q4_K_M.gguf", "visao": "mmproj-Kimi-VL-A3B-Thinking-2506-f16.gguf",
+     "gb": 10.7, "placa_gb": 12, "grupo": "recomendado", "pensa": True,
+     "texto": "O Kimi que cabe num PC (da Moonshot). Tem visão. Raciocina antes de responder: mais lento "
+              "e às vezes a resposta não fica pronta a tempo (o corte dá erro)."},
+    {"nome": "ERNIE 4.5 21B (Baidu)", "repo": "unsloth/ERNIE-4.5-21B-A3B-PT-GGUF",
+     "arquivo": "ERNIE-4.5-21B-A3B-PT-Q4_K_M.gguf", "visao": None, "gb": 12.4, "placa_gb": 14,
+     "grupo": "recomendado", "so_fala": True,
+     "texto": "Da Baidu. Rápido para o tamanho, mas fica justo numa placa de 16 GB. Só vídeos com fala; "
+              "português mais fraco que o do Qwen."},
+    {"nome": "GLM 4.7 Flash", "repo": "unsloth/GLM-4.7-Flash-GGUF",
+     "arquivo": "GLM-4.7-Flash-Q4_K_M.gguf", "visao": None, "gb": 17.1, "placa_gb": 19,
+     "grupo": "maior", "so_fala": True,
+     "texto": "Da Zhipu. Muito bom, mas precisa de placa de 20 GB ou mais. Numa menor fica lento e pode "
+              "travar o PC. Só vídeos com fala."},
+    {"nome": "Seed OSS 36B (ByteDance)", "repo": "unsloth/Seed-OSS-36B-Instruct-GGUF",
+     "arquivo": "Seed-OSS-36B-Instruct-Q4_K_M.gguf", "visao": None, "gb": 20.3, "placa_gb": 23,
+     "grupo": "maior", "so_fala": True, "pensa": True,
+     "texto": "Da ByteDance (dona do TikTok). Precisa de placa de 24 GB e raciocina antes de responder. "
+              "Numa placa menor fica muito lento e pode travar o PC. Só vídeos com fala."},
+    {"nome": "Kimi Linear 48B", "repo": "bartowski/moonshotai_Kimi-Linear-48B-A3B-Instruct-GGUF",
+     "arquivo": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q4_K_M.gguf", "visao": None, "gb": 28.0,
+     "placa_gb": 31, "grupo": "maior", "so_fala": True,
+     "texto": "O Kimi grande (Moonshot). Precisa de placa de 32 GB ou de muita RAM. Num PC comum fica "
+              "lentíssimo e pode travar. Só vídeos com fala."},
 ]
 GRUPOS_MODELOS = [("recomendado", "Recomendados"),
                   ("menor", "Menores: cabem em qualquer placa, mas a IA fica fraca"),
@@ -685,10 +734,14 @@ def compatibilidade(modelo, memoria_placa):
     gb = memoria_placa / 1024 ** 3 if memoria_placa else None
     if gb is not None and modelo["placa_gb"] > gb + 0.5:
         return "pesado", "⚠ Não cabe: pode travar"
-    if modelo["grupo"] == "maior":
+    if modelo["grupo"] == "maior" or (gb is None and modelo["placa_gb"] > 16):
         return "pesado", "⚠ Pesado"
     if modelo["grupo"] == "menor":
         return "fraco", "⚠ Fraco: pode dar erro"
+    if modelo.get("pensa"):
+        return "fraco", "⚠ Lento: pensa antes"
+    if modelo.get("so_fala"):
+        return "ok", "Compatível (só fala)"
     return "ok", "Compatível"
 
 

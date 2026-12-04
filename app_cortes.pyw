@@ -2920,7 +2920,7 @@ class JanelaBaixarModelo(Dialogo):
         caixa = tk.Frame(self, bg=BRANCO)
         caixa.pack(fill="x", padx=px(24))
         self.lista = ttk.Treeview(caixa, columns=("tamanho", "placa", "situacao"), show="tree headings",
-                                  height=min(14, len(controle.MODELOS_PRONTOS) + len(controle.GRUPOS_MODELOS)),
+                                  height=min(16, len(controle.MODELOS_PRONTOS) + len(controle.GRUPOS_MODELOS)),
                                   selectmode="browse")
         self.lista.heading("#0", text="Modelo", anchor="w")
         self.lista.heading("tamanho", text="Download", anchor="e")
@@ -3022,7 +3022,7 @@ class JanelaBaixarModelo(Dialogo):
                 icon="warning", parent=self):
             return
         if tipo == "fraco" and not messagebox.askyesno(
-                NOME, f"{m['nome']} é um modelo pequeno e NÃO é recomendado.\n\n{m['texto']}\n\n"
+                NOME, f"{m['nome']} NÃO é recomendado.\n\n{m['texto']}\n\n"
                       "Baixar mesmo assim?", icon="warning", parent=self):
             return
         parar = self.parar = threading.Event()
