@@ -9,15 +9,14 @@ chama `pywebview.api.<funcao>()` e recebe a resposta.
 
 Quem abre e o app_cortes.pyw (o pup_cortes.exe nao muda): se o pywebview ou o
 WebView2 faltarem, ele abre a janela classica (Tkinter). As abas Postagens e
-Contas (versao da loja) continuam na janela classica, que abre na aba certa.
+Contas (versao da loja, com o redes.py) tambem sao feitas aqui.
 """
 
 import base64
+import datetime
 import io
 import json
 import os
-import subprocess
-import sys
 import threading
 import time
 import traceback
@@ -142,6 +141,8 @@ class Api:
         self._pode_fechar = False
         self._ultimo_evento = {}
         self._postagens_pendentes = None
+        self._postagens_resp = None      # para achar os horarios livres do nicho
+        self._enviando = self._cancelar_envio = False
 
     # --- comunicacao com a tela -------------------------------------------------
     def _evento(self, nome, dados=None, intervalo=0.0):
@@ -448,25 +449,336 @@ class Api:
         return {"estado": estado, "modelo": modelo, "temVisao": visao,
                 "avisoZap": bool(self._ac.zap and self._ac.zap.avisos_ligados(cfg))}
 
-    # --- abas da loja e janela classica ---------------------------------------------
-    def _classico(self, *args):
-        pythonw = Path(sys.executable).with_name("pythonw.exe")
-        exe = str(pythonw if pythonw.exists() else sys.executable)
-        subprocess.Popen([exe, str(cortes.BASE / "app_cortes.pyw"), "--classico", *args],
-                         cwd=str(cortes.BASE), creationflags=controle.sem_janela())
+    # --- site da loja: Postagens, Contas e Programar (so com o redes.py) -----------
+    def _redes(self):
+        if not self._ac.SITE:
+            raise RuntimeError("Esta versão não tem a parte do site.")
+        return self._ac.redes
+
+    def _erro_site(self, e):
+        """Erro do site em texto para a tela. tipo "senha": falta ligar o PC ao site."""
+        redes = self._ac.redes
+        if redes and isinstance(e, redes.SemSenha):
+            return {"erro": "Para conectar contas e programar postagens, este PC precisa estar ligado ao "
+                            "site da loja. É a mesma senha dos avisos no WhatsApp, e só precisa fazer uma vez.",
+                    "tipo": "senha"}
+        if redes and isinstance(e, redes.SenhaErrada):
+            return {"erro": str(e), "tipo": "senha"}
+        if not (redes and isinstance(e, redes.ErroRede)):
+            self._registrar()
+        return {"erro": str(e) or "Não deu para falar com o site.", "tipo": "outro"}
+
+    def _site(self, funcao):
+        """Roda uma chamada ao site; erro vira {"erro", "tipo"}."""
+        try:
+            r = funcao()
+            return {"ok": True} if r is None else r
+        except Exception as e:
+            return self._erro_site(e)
+
+    def _texto_agendador(self, seg):
+        return self._ac.texto_agendador(seg)
+
+    def _nichos(self, lista):
+        redes = self._ac.redes
+        return [dict(n, texto=redes.texto_horarios(n.get("horarios"))) for n in (lista or [])]
+
+    def site_info(self):
+        """Constantes para as telas (nomes das redes, cores, limites)."""
+        redes = self._redes()
+        return {"nomes": redes.NOMES, "redes": list(redes.REDES), "cores": redes.CORES_NICHO,
+                "corRede": self._ac.COR_REDE, "dias": redes.DIAS,
+                "intervalos": [{"nome": t, "seg": s} for t, s in self._ac.INTERVALOS],
+                "privYoutube": [{"valor": k, "nome": v} for k, v in redes.PRIVACIDADE_YOUTUBE.items()],
+                "privTiktok": redes.PRIVACIDADE, "maxLegenda": redes.MAX_LEGENDA,
+                "maxTituloYoutube": redes.MAX_TITULO_YOUTUBE}
+
+    def site_contas(self):
+        redes = self._redes()
+
+        def buscar():
+            r = redes.contas(self._cfg)
+            faltam = [redes.NOMES[x] for x in redes.REDES if not r.get(f"{x}_pronto")]
+            return {"contas": r.get("contas") or [], "nichos": self._nichos(r.get("nichos")),
+                    "prontas": [x for x in redes.REDES if r.get(f"{x}_pronto")],
+                    "tiktokDireto": bool(r.get("tiktok_direto")), "faltam": faltam,
+                    "agendador": self._texto_agendador(r.get("agendador_seg"))}
+        return self._site(buscar)
+
+    def site_avatar(self, conta):
+        try:
+            return self._imagem(self._ac.avatar(conta, 88), qualidade=88)
+        except Exception:
+            return None
+
+    def site_postagens(self):
+        redes = self._redes()
+
+        def buscar():
+            r = redes.postagens(self._cfg)
+            try:
+                c = redes.contas(self._cfg)
+                nichos = self._nichos(c.get("nichos"))
+                ids = {n["id"] for n in nichos}
+                nicho_da_conta = {x["id"]: (x.get("nicho") if x.get("nicho") in ids else None) for x in c["contas"]}
+            except redes.ErroRede:
+                nichos, nicho_da_conta = [], {}
+            agora = time.time()
+            hoje = datetime.date.today()
+
+            def preparar(p, futura):
+                q = p["quando"]
+                dia = datetime.date.fromtimestamp(q)
+                falta = (dia - hoje).days
+                if futura and q - agora > 0:
+                    quando = datetime.datetime.fromtimestamp(q).strftime("%H:%M")
+                    daqui = redes.daqui_a(q - agora)
+                else:
+                    quando, daqui = redes.data_hora(q), ""
+                if not futura:
+                    grupo = "Já saíram (últimos 30 dias)"
+                elif falta < 0:
+                    grupo = "Atrasadas (o site ainda vai postar)"
+                else:
+                    nome = {0: "Hoje", 1: "Amanhã"}.get(falta, "")
+                    grupo = f"{nome} · {redes.DIAS[dia.weekday()]} {dia:%d/%m}" if nome else f"{redes.DIAS[dia.weekday()]} {dia:%d/%m}"
+                destinos = []
+                for d in p["destinos"]:
+                    texto, cor = redes.ESTADOS.get(d["estado"], (d["estado"], "#64748B"))
+                    destinos.append(dict(d, redeNome=redes.NOMES.get(d["rede"], d["rede"]), estadoTexto=texto,
+                                         estadoCor=cor))
+                esperando = any(d["estado"] == "agendado" for d in p["destinos"])
+                return dict(p, destinos=destinos, futura=futura, quandoTexto=quando, daqui=daqui, grupo=grupo,
+                            dataHora=redes.data_hora(q),
+                            nichos=sorted({nicho_da_conta.get(d["conta"]) for d in p["destinos"]},
+                                          key=lambda x: (x is None, x or 0)),
+                            podePostar=esperando,
+                            podeMudar=esperando and all(d["estado"] in ("agendado", "cancelado") for d in p["destinos"]))
+            prox = [preparar(p, True) for p in r.get("proximas") or []]
+            ant = [preparar(p, False) for p in r.get("anteriores") or []]
+            self._postagens_pendentes = len(prox)
+            return {"proximas": prox, "anteriores": ant, "nichos": nichos,
+                    "agendador": self._texto_agendador(r.get("agendador_seg"))}
+        return self._site(buscar)
+
+    def site_capa_post(self, origem, grande=False):
+        item = self._ac.item_da_origem(origem)
+        if not item:
+            return None
+        try:
+            return self._imagem(self._ac.imagem_do_corte(item), *((270, 480) if grande else (108, 192)))
+        except Exception:
+            return None
+
+    def site_abrir_link(self, url):
+        import webbrowser
+        url = str(url or "")
+        if url.startswith(("https://", "http://")):
+            webbrowser.open(url)
         return True
 
-    def abrir_aba(self, aba):
-        if aba in ("postagens", "contas") and self._ac.SITE:
-            return self._classico("--aba", aba)
-        return False
+    def site_abrir_painel(self, qual="senha"):
+        redes = self._redes()
+        return self.site_abrir_link(redes.ADMIN_SENHA if qual == "senha" else redes.ADMIN_REDES)
 
-    def programar(self, pasta):
-        if not self._ac.SITE:
-            return False
-        return self._classico("--pronto", str(pasta))
+    def site_ligar(self, senha):
+        redes = self._redes()
+        senha = str(senha or "").strip()
+        if not senha:
+            return {"erro": "Cole a senha primeiro."}
+        try:
+            redes.conferir_senha(self._cfg, senha)
+        except redes.SenhaErrada:
+            return {"erro": "Essa senha não confere. Copie de novo no painel e cole aqui."}
+        except Exception as e:
+            return self._erro_site(e)
+        controle.salvar_senha(senha)
+        self._cfg = cortes.carregar_config()
+        return {"ok": True}
+
+    # contas e nichos
+    def site_conectar(self, rede, nicho=None):
+        redes = self._redes()
+
+        def comecar():
+            url, state = redes.conectar(self._cfg, rede, nicho or None)
+            self.site_abrir_link(url)
+            return {"url": url, "state": state}
+        return self._site(comecar)
+
+    def site_conexao(self, state):
+        redes = self._redes()
+        try:
+            return redes.conexao(self._cfg, state)
+        except Exception:
+            return {"estado": "esperando"}  # a internet piscou: pergunta de novo
+
+    def site_desconectar(self, conta_id):
+        return self._site(lambda: self._redes().desconectar(self._cfg, conta_id))
+
+    def site_mover(self, conta_id, nicho_id=None):
+        return self._site(lambda: self._redes().nicho_da_conta(self._cfg, conta_id, nicho_id or None))
+
+    def site_modo(self, conta_id, modo):
+        return self._site(lambda: self._redes().mudar_modo(self._cfg, conta_id, modo))
+
+    def site_nicho_salvar(self, nicho_id, nome, cor, horarios):
+        return self._site(lambda: {"id": self._redes().salvar_nicho(self._cfg, nicho_id or None, nome, cor, horarios)})
+
+    def site_nicho_apagar(self, nicho_id):
+        return self._site(lambda: self._redes().apagar_nicho(self._cfg, nicho_id))
+
+    def site_previsao_grade(self, horarios):
+        redes = self._redes()
+        if not (horarios or {}).get("horas"):
+            return {"texto": "Sem horários: ao programar, você escolhe o dia e a hora de cada vez."}
+        if not horarios.get("dias"):
+            return {"texto": "Marque pelo menos um dia."}
+        proximos = redes.proximos_horarios(horarios, 3)
+        return {"texto": f"Posta {redes.texto_horarios(horarios)}.",
+                "proximos": [redes.data_hora(t) for t in proximos]}
+
+    # postagens
+    def site_postar_agora(self, post_id):
+        return self._site(lambda: self._redes().postar_agora(self._cfg, post_id) and None)
+
+    def site_cancelar(self, post_id):
+        return self._site(lambda: self._redes().cancelar(self._cfg, post_id))
+
+    def site_tentar(self, destino_id):
+        return self._site(lambda: self._redes().tentar_de_novo(self._cfg, destino_id) and None)
+
+    def site_editar(self, post_id, quando, legenda):
+        redes = self._redes()
+        if quando < time.time() + 60:
+            return {"erro": "Esse horário já passou. Escolha outro."}
+        if len(legenda or "") > redes.MAX_LEGENDA:
+            return {"erro": f"A legenda passa de {redes.MAX_LEGENDA} letras."}
+        return self._site(lambda: redes.editar(self._cfg, post_id, quando, legenda))
+
+    # programar (agendar)
+    def site_cortes_recentes(self):
+        """Os ultimos videos cortados, com os cortes de cada um (para "Nova postagem")."""
+        credito = self._cfg["video"]["credito"].strip()
+        lista = []
+        for pasta in controle.resultados_recentes(15):
+            itens = controle.ler_resultado(pasta, credito)
+            if itens:
+                lista.append({"pasta": str(pasta), "nome": controle.nome_original(pasta),
+                              "itens": [{"numero": i["numero"], "titulo": i["titulo"], "nota": i.get("nota"),
+                                         "arquivo": str(i["arquivo"]),
+                                         "capa": str(i["capa"]) if i.get("capa") else None,
+                                         "legenda": i.get("legenda") or ""} for i in itens]})
+        return lista
+
+    def site_preparar_agendar(self):
+        """Contas, nichos e o que foi escolhido da ultima vez (a janela abre igual)."""
+        redes = self._redes()
+
+        def buscar():
+            r = redes.contas(self._cfg)
+            try:
+                self._postagens_resp = redes.postagens(self._cfg)  # horarios que ja estao tomados
+            except redes.ErroRede:
+                self._postagens_resp = None
+            return {"contas": r.get("contas") or [], "nichos": self._nichos(r.get("nichos")),
+                    "ultima": self._ac.carregar_json(self._ac.ARQ_ULTIMA_POSTAGEM, {})}
+        return self._site(buscar)
+
+    def site_horarios(self, modo, n, inicio=None, passo=0, nicho=None, contas=None):
+        """Um horario (epoch) para cada corte, conforme o "Quando" escolhido, e o texto da previsao."""
+        redes = self._redes()
+        n = max(1, int(n or 1))
+        if modo == "nicho":
+            if not nicho:
+                return {"lista": [], "problema": "Escolha o nicho."}
+            tomados = redes.ocupados(self._postagens_resp, contas or [])
+            lista = redes.proximos_horarios(nicho.get("horarios"), n, tomados)
+            if len(lista) < n:
+                return {"lista": [], "problema": f"Só achei {len(lista)} horário(s) livre(s) do nicho nos próximos 90 dias."}
+        else:
+            comeco = time.time() if modo == "agora" else inicio
+            if comeco is None:
+                return {"lista": [], "problema": "Confira a hora digitada."}
+            lista = [comeco + i * (passo or 0) for i in range(n)]
+        if n == 1:
+            texto = "Sai assim que terminar de enviar para o site." if modo == "agora" else f"Sai {redes.data_hora(lista[0])}."
+        elif modo == "nicho" and n <= 5:
+            texto = "Vão sair: " + ", ".join(redes.data_hora(x) for x in lista) + "."
+        else:
+            primeiro = "assim que enviar" if modo == "agora" else redes.data_hora(lista[0])
+            texto = f"1º corte {primeiro}, último {redes.data_hora(lista[-1])}."
+        return {"lista": lista, "texto": texto}
+
+    def site_tiktok_info(self, ids):
+        redes = self._redes()
+        return self._site(lambda: {"infos": [redes.tiktok_info(self._cfg, i) for i in ids]})
+
+    def site_agendar(self, pedido):
+        """Manda os cortes para o site numa linha separada. O andamento chega na tela
+        pelos avisos "envio" e "envio-fim"."""
+        redes = self._redes()
+        if self._enviando:
+            return {"erro": "Já tem um envio em andamento."}
+        itens = [dict(i, arquivo=Path(i["arquivo"]), capa=Path(i["capa"]) if i.get("capa") else None)
+                 for i in pedido["itens"]]
+        quandos, agora, legenda = pedido["quandos"], bool(pedido.get("agora")), pedido.get("legenda")
+        destinos, maximo, limite_yt = pedido["destinos"], int(pedido.get("maxTiktok") or 0), 0
+        if pedido.get("temYoutube"):
+            limite_yt = redes.MAX_SHORT
+        if legenda is not None and len(legenda) > redes.MAX_LEGENDA:
+            return {"erro": f"A legenda passa de {redes.MAX_LEGENDA} letras."}
+        self._ac.gravar_json(self._ac.ARQ_ULTIMA_POSTAGEM, pedido.get("lembrar") or {})
+        self._enviando, self._cancelar_envio = True, False
+        cfg, n = self._cfg, len(itens)
+
+        def trabalho():
+            feitos, erro = [], None
+            try:
+                for i, item in enumerate(itens):
+                    if self._cancelar_envio:
+                        raise redes.ErroRede("Envio cancelado.")
+                    if maximo or limite_yt:
+                        dur = cortes.info_video(item["arquivo"])["dur"]
+                        if maximo and dur > maximo:
+                            raise redes.ErroRede(f"O corte {item['numero']:02d} tem {dur:.0f} s, e essa conta do "
+                                                 f"TikTok só aceita até {maximo} s.")
+                        if limite_yt and dur > limite_yt:
+                            raise redes.ErroRede(f"O corte {item['numero']:02d} tem {dur:.0f} s, e o YouTube "
+                                                 "Shorts só aceita até 3 minutos.")
+                    quando = max(quandos[i], time.time()) if agora else quandos[i]
+                    leg = legenda if legenda is not None else (item.get("legenda") or item["titulo"])
+                    redes.agendar(cfg, item, quando, leg, destinos,
+                                  lambda f, i=i: self._evento("envio", {"i": i, "n": n, "fracao": f}, intervalo=0.2),
+                                  lambda: self._cancelar_envio)
+                    feitos.append(item["numero"])
+            except Exception as e:
+                if not isinstance(e, redes.ErroRede):
+                    self._registrar()
+                erro = str(e)
+            cancelado = self._cancelar_envio
+            self._enviando = False
+            self._evento("envio-fim", {"feitos": len(feitos), "n": n, "erro": erro, "agora": agora,
+                                       "cancelado": cancelado})
+            self._empurrar()
+        threading.Thread(target=trabalho, daemon=True).start()
+        return {"ok": True}
+
+    def site_cancelar_envio(self):
+        self._cancelar_envio = True
+        return True
+
+    def _empurrar(self):
+        """Empurrao no agendador do site logo depois de programar."""
+        try:
+            r = self._ac.redes.processar(self._cfg)
+            if isinstance(r, dict):
+                self._postagens_pendentes = r.get("pendentes")
+        except Exception:
+            pass
 
     def vigiar_postagens(self):
+
         """Com o app aberto, da um empurrao no agendador do site (como a janela classica)."""
         if not self._ac.SITE:
             return
