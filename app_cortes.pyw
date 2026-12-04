@@ -58,10 +58,10 @@ except Exception:  # sem Pillow o app funciona, so sem as miniaturas
 
 NOME = "pup_cortes"
 SCRIPT = cortes.BASE / "cortes.py"   # o teste troca por um cortes de mentira
-ARQ_ERROS = cortes.BASE / "logs" / "app_erros.log"
-PASTA_MINIATURAS = cortes.BASE / "logs" / "miniaturas"
+ARQ_ERROS = cortes.DADOS / "logs" / "app_erros.log"
+PASTA_MINIATURAS = cortes.DADOS / "logs" / "miniaturas"
 ICONE_ICO = cortes.BASE / "app_arquivos" / "icone.ico"
-ARQ_ULTIMA_POSTAGEM = cortes.BASE / "logs" / "ultima_postagem.json"  # contas e horario da ultima vez
+ARQ_ULTIMA_POSTAGEM = cortes.DADOS / "logs" / "ultima_postagem.json"  # contas e horario da ultima vez
 QTDS = [3, 5, 8, 10]
 TELAS_CORTES = ("inicio", "trabalhando", "pronto", "erro")  # o que fica atras da aba "Cortes"
 INTERVALOS = [("1 hora", 3600), ("2 horas", 7200), ("3 horas", 10800), ("6 horas", 21600),
@@ -2896,6 +2896,200 @@ class JanelaAgendar(Dialogo):
         self.destroy()
 
 
+class JanelaBaixarModelo(Dialogo):
+    """Baixa um modelo de IA pronto (Hugging Face) para a pasta dos modelos.
+    Aberta pelos Ajustes; no fim chama `ao_terminar(caminho_do_gguf)`."""
+
+    def __init__(self, app, ajustes, ao_terminar):
+        super().__init__(app, "Baixar modelo de IA")
+        self.ajustes, self.ao_terminar = ajustes, ao_terminar
+        self.transient(ajustes)
+        self.parar = None
+        self.protocol("WM_DELETE_WINDOW", self.fechar)
+        comandos = barra_de_comandos(self)
+        self.b_fechar = Botao(comandos, "Fechar", self.fechar, largura=90)
+        self.b_fechar.pack(side="right")
+        self.b_baixar = Botao(comandos, "Baixar", self.baixar, largura=110, principal=True)
+        self.b_baixar.pack(side="right", padx=(0, px(8)))
+
+        instrucao(self, "Qual modelo de IA você quer baixar?")
+        self.texto_placa = rotulo(self, "Conferindo a placa de vídeo...", 9, cor=APAGADO, justify="left",
+                                  wraplength=px(600))
+        self.texto_placa.pack(anchor="w", padx=px(24), pady=(0, px(8)))
+
+        caixa = tk.Frame(self, bg=BRANCO)
+        caixa.pack(fill="x", padx=px(24))
+        self.lista = ttk.Treeview(caixa, columns=("tamanho", "placa", "situacao"), show="tree headings",
+                                  height=min(14, len(controle.MODELOS_PRONTOS) + len(controle.GRUPOS_MODELOS)),
+                                  selectmode="browse")
+        self.lista.heading("#0", text="Modelo", anchor="w")
+        self.lista.heading("tamanho", text="Download", anchor="e")
+        self.lista.heading("placa", text="Placa mínima", anchor="e")
+        self.lista.heading("situacao", text="Situação", anchor="w")
+        self.lista.column("#0", width=px(240))
+        self.lista.column("tamanho", width=px(75), anchor="e", stretch=False)
+        self.lista.column("placa", width=px(90), anchor="e", stretch=False)
+        self.lista.column("situacao", width=px(175), stretch=False)
+        self.lista.tag_configure("baixado", foreground=VERDE)
+        self.lista.tag_configure("fraco", foreground="#B45309")
+        self.lista.tag_configure("pesado", foreground=VERMELHO)
+        self.lista.tag_configure("grupo", font=fonte(9, "semi"))
+        rolar = ttk.Scrollbar(caixa, orient="vertical", command=self.lista.yview)
+        self.lista.configure(yscrollcommand=rolar.set)
+        self.lista.pack(side="left", fill="x", expand=True)
+        rolar.pack(side="left", fill="y")
+        self.lista.bind("<<TreeviewSelect>>", lambda e: self.mostrar_descricao())
+        self.lista.bind("<Double-1>", lambda e: self.baixar())
+        self.itens = {}
+
+        self.descricao = rotulo(self, "", 9, justify="left", anchor="w", wraplength=px(600))
+        self.descricao.pack(fill="x", padx=px(24), pady=(px(8), 0))
+        rotulo(self, f"Vai para: {controle.pasta_modelos(app.cfg)}", 9, cor=APAGADO, justify="left",
+               wraplength=px(600)).pack(anchor="w", padx=px(24), pady=(px(4), 0))
+
+        self.andamento = tk.Frame(self, bg=BRANCO)
+        self.barra = Barra(self.andamento, largura=600, altura=18)
+        self.barra.pack(anchor="w")
+        self.texto_andamento = rotulo(self.andamento, "", 9, justify="left", anchor="w")
+        self.texto_andamento.pack(fill="x", pady=(px(3), 0))
+        self.andamento.pack(fill="x", padx=px(24), pady=(px(10), px(14)))
+
+        self.preencher(None)
+        app.em_segundo_plano(controle.memoria_da_placa, self.mostrar_placa)
+        self.abrir()
+
+    def preencher(self, memoria):
+        escolhido = self.item()
+        self.memoria = memoria
+        recomendado = controle.modelo_recomendado(memoria)
+        self.lista.delete(*self.lista.get_children())
+        self.itens = {}
+        for grupo, titulo in controle.GRUPOS_MODELOS:
+            pai = self.lista.insert("", "end", text=titulo, open=True, tags=("grupo",))
+            for m in (m for m in controle.MODELOS_PRONTOS if m["grupo"] == grupo):
+                tipo, situacao = controle.compatibilidade(m, memoria)
+                if m is recomendado:
+                    situacao = "★ Recomendado"
+                if controle.modelo_pronto_baixado(self.app.cfg, m):
+                    situacao, tipo = "✔ Já baixado", "baixado"
+                iid = self.lista.insert(pai, "end", text=m["nome"],
+                                        values=(f"{m['gb']:.1f} GB".replace(".", ","), f"{m['placa_gb']} GB",
+                                                situacao),
+                                        tags=(tipo,) if tipo != "ok" else ())
+                self.itens[iid] = m
+                if (escolhido is m) or (escolhido is None and m is recomendado):
+                    self.lista.selection_set(iid)
+                    self.lista.see(iid)
+        self.mostrar_descricao()
+
+    def mostrar_placa(self, placa):
+        if not self.existe():
+            return
+        memoria = None
+        if isinstance(placa, tuple) and placa[2]:
+            nome, _, memoria = placa
+            gb = f"{memoria / 1024 ** 3:.0f}"
+            self.texto_placa.config(text=f"Sua placa de vídeo{' ' + nome if nome else ''} tem {gb} GB. "
+                                         "O modelo precisa caber nela inteiro para ficar rápido.")
+        else:
+            self.texto_placa.config(text="Não consegui ler a memória da placa de vídeo.")
+        self.preencher(memoria)
+
+    def item(self):
+        sel = self.lista.selection()
+        return self.itens.get(sel[0]) if sel else None
+
+    def mostrar_descricao(self):
+        m = self.item()
+        if not m:
+            self.descricao.config(text="Escolha um modelo da lista.", fg=APAGADO)
+            return
+        tipo, _ = controle.compatibilidade(m, getattr(self, "memoria", None))
+        self.descricao.config(text=m["texto"], fg={"fraco": "#B45309", "pesado": VERMELHO}.get(tipo, TEXTO))
+
+    def baixar(self):
+        m = self.item()
+        if self.parar is not None or not m:
+            return
+        if controle.modelo_pronto_baixado(self.app.cfg, m):
+            self.terminou(controle.modelo_pronto_baixado(self.app.cfg, m))
+            return
+        tipo, _ = controle.compatibilidade(m, getattr(self, "memoria", None))
+        tamanho = f"{m['gb']:.1f}".replace(".", ",")
+        if tipo == "pesado" and not messagebox.askyesno(
+                NOME, f"{m['nome']} NÃO é recomendado para este PC.\n\n{m['texto']}\n\n"
+                      f"São {tamanho} GB de download. Baixar mesmo assim?",
+                icon="warning", parent=self):
+            return
+        if tipo == "fraco" and not messagebox.askyesno(
+                NOME, f"{m['nome']} é um modelo pequeno e NÃO é recomendado.\n\n{m['texto']}\n\n"
+                      "Baixar mesmo assim?", icon="warning", parent=self):
+            return
+        parar = self.parar = threading.Event()
+        self.b_baixar.ativar(False)
+        self.b_fechar.mudar("Parar")
+        self.barra.mudar(0)
+        self.texto_andamento.config(text=f"Começando o download de {m['nome']}...", fg=TEXTO)
+        cfg = self.app.cfg
+
+        def progresso(feito, total, nome):
+            self.app.fila.put((self._andamento, (feito, total, nome)))
+        self.app.em_segundo_plano(lambda: controle.baixar_modelo(cfg, m, progresso, parar),
+                                  lambda r: self._fim(r, parar))
+
+    def _andamento(self, dados):
+        if not self.existe():
+            return
+        feito, total, nome = dados
+        pct = 100 * feito / total if total else 0
+        self.barra.mudar(pct)
+        gb = lambda b: f"{b / 1024 ** 3:.1f}".replace(".", ",")  # noqa: E731
+        parte = " (parte de visão)" if controle.eh_mmproj(nome) else ""
+        self.texto_andamento.config(text=f"Baixando{parte}: {gb(feito)} de {gb(total)} GB ({pct:.0f}%)")
+
+    def _fim(self, r, parar):
+        if parar is not self.parar or not self.existe():
+            return
+        self.parar = None
+        self.b_baixar.ativar(True)
+        self.b_fechar.mudar("Fechar")
+        if isinstance(r, controle.DownloadCancelado):
+            self.texto_andamento.config(text="Download parado. Clique em Baixar para continuar de onde parou.",
+                                        fg=TEXTO)
+            return
+        if isinstance(r, Exception):
+            self.texto_andamento.config(text=str(r), fg=VERMELHO)
+            return
+        self.barra.mudar(100)
+        self.terminou(r)
+
+    def terminou(self, arquivo):
+        self.texto_andamento.config(text=f"Pronto! {Path(arquivo).name} está na pasta dos modelos.", fg=VERDE)
+        self.preencher(None)
+        if messagebox.askyesno(NOME, "Modelo baixado.\n\nCarregar agora na placa de vídeo?", parent=self):
+            self.destroy()
+            self.ao_terminar(arquivo, True)
+        else:
+            self.ao_terminar(arquivo, False)
+
+    def fechar(self):
+        if self.parar is not None:
+            if not messagebox.askyesno(NOME, "Parar o download?\n\nDa próxima vez ele continua de onde parou.",
+                                       parent=self):
+                return
+            self.parar.set()
+        self.destroy()
+
+    def destroy(self):
+        super().destroy()
+        try:  # devolve o foco para os Ajustes, que estavam travando o resto do app
+            if self.ajustes.winfo_exists():
+                self.ajustes.grab_set()
+                self.ajustes.focus_set()
+        except tk.TclError:
+            pass
+
+
 class JanelaAjustes(tk.Toplevel):
     def __init__(self, app):
         super().__init__(app.raiz, bg=BRANCO)
@@ -2947,7 +3141,7 @@ class JanelaAjustes(tk.Toplevel):
         self.montar_modelo_local(cfg)
         self.grab_set()
 
-    # --- modelo de IA local (carregado pelo lms do LM Studio, sem abrir a janela dele) ---
+    # --- modelo de IA local (o motor llama-server do programa, sem o LM Studio) ---
     def montar_modelo_local(self, cfg):
         ia = grupo(self, "Modelo de IA local (roda na placa de vídeo)")
         rotulo(ia, "Pasta dos modelos (.gguf):").pack(anchor="w")
@@ -2958,6 +3152,7 @@ class JanelaAjustes(tk.Toplevel):
         self.pasta.pack(side="left", ipady=px(2))
         self.pasta.bind("<Return>", lambda e: self.atualizar_ia())
         Botao(linha, "Procurar...", self.escolher_pasta, largura=90, altura=26).pack(side="left", padx=(px(8), 0))
+        link(linha, "Abrir a pasta", self.abrir_pasta_ia).pack(side="left", padx=(px(8), 0))
         rotulo(ia, "Baixe o arquivo .gguf, ponha nesta pasta, escolha na lista e clique em Carregar.", 9,
                cor=APAGADO).pack(anchor="w")
 
@@ -2987,7 +3182,11 @@ class JanelaAjustes(tk.Toplevel):
         self.b_descarregar.pack(side="left", padx=(px(8), 0))
         self.b_testar = Botao(botoes, "Testar", self.testar_modelo, largura=80)
         self.b_testar.pack(side="left", padx=(px(8), 0))
+        self.b_baixar_modelo = Botao(botoes, "Baixar modelo...", self.abrir_baixar_modelo, largura=130)
+        self.b_baixar_modelo.pack(side="left", padx=(px(8), 0))
         link(botoes, "Atualizar a lista", self.atualizar_ia).pack(side="right")
+        self.l_motor = link(botoes, "Atualizar o motor de IA", self.baixar_motor)
+        self.l_motor.pack(side="right", padx=(0, px(12)))
 
         self.situacao_ia = rotulo(ia, "Conferindo...", 9, justify="left", anchor="w", wraplength=px(600))
         self.situacao_ia.pack(fill="x", pady=(px(8), 0))
@@ -3007,11 +3206,67 @@ class JanelaAjustes(tk.Toplevel):
         self.atualizar_ia()
 
     def pasta_ia(self):
-        return Path(os.path.expandvars(os.path.expanduser(self.pasta.get().strip()
-                                                          or controle.PASTA_MODELOS_PADRAO)))
+        pasta = Path(os.path.expandvars(os.path.expanduser(self.pasta.get().strip()
+                                                           or controle.PASTA_MODELOS_PADRAO)))
+        if str(pasta).lower() == controle.PASTA_MODELOS_PADRAO.lower():
+            try:
+                pasta.mkdir(exist_ok=True)  # a pasta modelos\ do programa: cria na primeira vez
+            except OSError:
+                pass
+        return pasta
+
+    def abrir_baixar_modelo(self):
+        if not self.ocupado:
+            JanelaBaixarModelo(self.app, self, self.modelo_baixado)
+
+    def modelo_baixado(self, arquivo, carregar):
+        """Volta da janela Baixar modelo: mostra o modelo na lista e, se pediu, carrega."""
+        if not self.winfo_exists():
+            return
+        padrao = str(controle.pasta_modelos(self.app.cfg))
+        if str(self.pasta_ia()).lower() != padrao.lower():
+            self.pasta.delete(0, "end")
+            self.pasta.insert(0, padrao)
+        self.escolher_depois = Path(arquivo)
+        self.carregar_depois = carregar
+        self.atualizar_ia()
+
+    def abrir_pasta_ia(self):
+        pasta = self.pasta_ia()
+        if pasta.is_dir():
+            os.startfile(str(pasta))
+        else:
+            self.mostrar_ia("Essa pasta não existe.", cor=VERMELHO)
+
+    def baixar_motor(self, automatico=False):
+        """Baixa ou atualiza o motor de IA (llama.cpp Vulkan) para a pasta do programa.
+        automatico=True: a primeira vez, sozinho, quando os Ajustes abrem sem o motor."""
+        if self.ocupado and not automatico:
+            return
+        if not automatico and self.carregado and not messagebox.askyesno(
+                NOME, f"Para atualizar o motor, o modelo {self.carregado} é descarregado.\n\nContinuar?",
+                parent=self):
+            return
+        self.ocupar("Baixando o motor de IA (uns 40 MB, só na primeira vez)..." if automatico else
+                    "Baixando o motor de IA (uns 40 MB)...")
+
+        def pronto(r):
+            if not self.winfo_exists():
+                return
+            self.liberar()
+            if isinstance(r, Exception):
+                r = (False, str(r))
+            ok, texto = r
+            if ok and not automatico:
+                self.app.aviso_rapido(texto)
+            if ok or automatico:
+                self.atualizar_ia()   # automatico sem dar certo: mostra o aviso azul de tentar de novo
+            else:
+                self.mostrar_ia(texto, cor=VERMELHO)
+        self.app.em_segundo_plano(controle.baixar_motor, pronto)
 
     def pasta_ia_para_salvar(self):
-        """Vazio quando e a pasta do LM Studio (o padrao); senao o caminho por extenso
+        """Vazio quando e a pasta modelos\\ do programa (o padrao); senao o caminho por extenso
         (o .ini trata o % de %USERPROFILE% como formula)."""
         pasta = self.pasta_ia()
         padrao = Path(os.path.expandvars(controle.PASTA_MODELOS_PADRAO))
@@ -3072,6 +3327,10 @@ class JanelaAjustes(tk.Toplevel):
             return
         pasta, arquivos, sit = resultado
         escolhido = self.item_escolhido()
+        novo = getattr(self, "escolher_depois", None)   # acabou de vir da janela Baixar modelo
+        self.escolher_depois = None
+        if novo:
+            escolhido = {"arquivo": novo}
         self.lista.delete(*self.lista.get_children())
         self.itens_ia = {}
         gb = lambda b: f"{b / 1024 ** 3:.1f}".replace(".", ",")  # noqa: E731
@@ -3087,9 +3346,14 @@ class JanelaAjustes(tk.Toplevel):
         proprio, lmstudio = sit["proprio"], sit["lmstudio"]
         self.carregado = (proprio.get("apelido") if proprio else
                           lmstudio[0].get("identifier") if lmstudio else None)
+        if not sit["motor"] and not getattr(self, "motor_tentado", False):
+            # primeira vez: baixa o motor sozinho (uns 40 MB) e confere de novo
+            self.motor_tentado = True
+            self.baixar_motor(automatico=True)
+            return
         if not sit["motor"]:
-            texto, cor = ("Falta o motor llama.cpp com Vulkan. Ele vem com o LM Studio: abra o LM Studio e "
-                          "baixe o \"Vulkan llama.cpp\" na aba Runtime.", VERMELHO)
+            texto, cor = ("O motor de IA ainda não foi baixado (sem internet?). "
+                          "Clique em \"Atualizar o motor de IA\" para tentar de novo.", AZUL_ESCURO)
         elif proprio:
             ram = sit.get("ram_proprio")
             texto = f"Carregado: {Path(proprio.get('arquivo', '')).name} (nome na API: {proprio.get('apelido')})."
@@ -3110,11 +3374,18 @@ class JanelaAjustes(tk.Toplevel):
         else:
             texto, cor = "Nenhum modelo carregado. Escolha um na lista e clique em Carregar.", TEXTO
         if not arquivos:
-            texto += ("\nNão achei nenhum .gguf nesta pasta." if pasta.is_dir() else
-                      "\nEssa pasta não existe.")
+            if not proprio and not sit["porta_ocupada"] and sit["motor"]:
+                texto = ""
+            texto += ("\n" if texto else "") + (
+                "Nenhum modelo nesta pasta ainda. Clique em \"Baixar modelo...\" para baixar um."
+                if pasta.is_dir() else "Essa pasta não existe.")
         self.mostrar_ia(texto, cor=cor)
         self.placa_ia.config(text="Placa de vídeo: conferindo a memória...")
         self.app.em_segundo_plano(controle.memoria_da_placa, self.mostrar_placa)
+        if novo and getattr(self, "carregar_depois", False):
+            self.carregar_depois = False
+            if self.item_escolhido():
+                self.carregar_modelo()
 
     def mostrar_placa(self, placa):
         if not self.winfo_exists():
@@ -3505,7 +3776,7 @@ class App:
             elif controle.pode_ligar_lm(self.cfg):
                 ia = "Inteligência artificial: desligada (ela é ligada sozinha quando precisar)"
             else:
-                ia = "Inteligência artificial: desligada. Peça para um adulto abrir o LM Studio"
+                ia = "Inteligência artificial: desligada. Escolha o modelo em Ajustes > Modelo de IA local"
             if zap and zap.avisos_ligados(self.cfg):
                 ia += "    |    Avisos no WhatsApp: ligados"
             self.status_texto = ia

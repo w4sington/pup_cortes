@@ -1,0 +1,7 @@
+Este arquivo diz ao programa que ele foi instalado pelo Setup.
+
+Por isso os videos (entrada), os cortes (saida) e os logs ficam em
+Documentos\Pup Cortes, e nao nesta pasta (Arquivos de Programas).
+As configuracoes (configuracoes.ini) continuam aqui, junto do programa.
+
+Nao apague este arquivo.

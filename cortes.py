@@ -43,8 +43,33 @@ except Exception:  # arquivo nao copiado para a pasta: segue sem WhatsApp
     zap = None
 
 BASE = Path(__file__).resolve().parent
-PASTA_ENTRADA = BASE / "entrada"
-PASTA_SAIDA = BASE / "saida"
+
+
+def _pasta_documentos():
+    """A pasta Documentos do usuario (mesmo se ela foi movida, ex.: para o OneDrive)."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            buf = ctypes.create_unicode_buffer(1024)
+            if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value:
+                return Path(buf.value)
+        except Exception:
+            pass
+    return Path.home() / "Documents"
+
+
+# Instalado pelo Setup (em Arquivos de Programas, que o programa nao pode alterar):
+# videos, cortes e logs ficam em Documentos\Pup Cortes. O configuracoes.ini fica
+# junto do programa (o Setup libera so ele para gravacao).
+# Rodando de uma pasta comum (GitHub + 1_INSTALAR.bat): tudo na propria pasta, como sempre.
+INSTALADO = (BASE / "instalado.txt").exists()
+DADOS = _pasta_documentos() / "Pup Cortes" if INSTALADO else BASE
+try:
+    DADOS.mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass
+PASTA_ENTRADA = DADOS / "entrada"
+PASTA_SAIDA = DADOS / "saida"
 EXTENSOES = {".mp4", ".mkv", ".mov", ".webm", ".avi", ".m4v", ".flv", ".ts"}
 
 LARGURA, ALTURA = 1080, 1920
@@ -170,7 +195,7 @@ def salvar_opcao(secao, chave, valor):
 # Andamento (status.json) e avisos pelo WhatsApp
 # ----------------------------------------------------------------------------
 
-ARQ_STATUS = BASE / "status.json"
+ARQ_STATUS = DADOS / "status.json"
 _STATUS = {}
 
 
@@ -378,7 +403,16 @@ def transcrever(caminho, pasta_saida, cfg, duracao):
     audio = carregar_audio(caminho)
 
     resultado = None
-    if sim(cfg["whisper"]["usar_gpu"]):
+    tem_nvidia = True
+    try:
+        import ctranslate2
+        tem_nvidia = ctranslate2.get_cuda_device_count() > 0
+    except Exception:
+        pass
+    if sim(cfg["whisper"]["usar_gpu"]) and not tem_nvidia:
+        print("   Sem placa NVIDIA: o Whisper vai usar o processador "
+              "(placas AMD nao sao suportadas por ele).")
+    elif sim(cfg["whisper"]["usar_gpu"]):
         preparar_cuda_windows()
         try:
             resultado = _rodar_whisper(audio, nome, "cuda", idioma, duracao)
@@ -462,18 +496,19 @@ def detectar_modelo(cfg):
         ids = [m.get("id", "") for m in r.json().get("data", [])]
     except Exception:
         raise ErroAmigavel(
-            "Nao consegui falar com o LM Studio.\n"
-            "   1. Abra o LM Studio\n"
-            "   2. Carregue o modelo (ex.: Gemma 4 12B)\n"
-            "   3. Va na aba 'Developer' (icone </>) e ligue o servidor (Status: Running)\n"
+            "Nao consegui falar com a inteligencia artificial.\n"
+            "   1. Abra o app pup_cortes\n"
+            "   2. Va em Ajustes > Modelo de IA local\n"
+            "   3. Escolha o modelo na lista e clique em Carregar\n"
+            "   (ou, se usar o LM Studio, carregue o modelo e ligue o servidor nele)\n"
             f"   O endereco configurado e: {url}"
         )
     if modelo:
         return modelo
     bons = [i for i in (modelos_carregados(url) or ids) if "embed" not in i.lower()]
     if not bons:
-        raise ErroAmigavel("O LM Studio esta aberto, mas nenhum modelo esta carregado. "
-                           "Carregue o Gemma e tente de novo.")
+        raise ErroAmigavel("O servidor de IA esta ligado, mas nenhum modelo esta carregado. "
+                           "Carregue um em Ajustes > Modelo de IA local e tente de novo.")
     return bons[0]
 
 

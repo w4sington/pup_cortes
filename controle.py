@@ -28,7 +28,7 @@ try:  # integracao com o site (opcional, fica fora do repositorio)
 except ImportError:
     zap = None
 
-ARQ_LOG = cortes.BASE / "logs" / "ultimo_corte.log"
+ARQ_LOG = cortes.DADOS / "logs" / "ultimo_corte.log"
 CONTEXTO_MINIMO = 8192   # Context Length ao carregar o modelo no LM Studio
 
 
@@ -251,7 +251,10 @@ def lm_ligado(cfg, timeout=3):
 
 
 def pode_ligar_lm(cfg):
-    return cortes.sim(cfg["whatsapp"]["ligar_lm_studio"]) and achar_lms() is not None
+    """O app consegue ligar a IA sozinho? (motor proprio com um modelo escolhido, ou o LM Studio)"""
+    if not cortes.sim(cfg["whatsapp"]["ligar_lm_studio"]):
+        return False
+    return bool(achar_llama_server() and arquivo_modelo_local(cfg)) or achar_lms() is not None
 
 
 def preparar_lm_studio(cfg, avisar=lambda texto: None):
@@ -270,6 +273,9 @@ def preparar_lm_studio(cfg, avisar=lambda texto: None):
         avisar("Esperando o modelo local terminar de carregar…")
         return None if esperar_servidor(cfg, 600) else "O modelo local não respondeu. Veja logs\\servidor_ia.log."
     arq_local = arquivo_modelo_local(cfg) if pode else None
+    if arq_local and not achar_llama_server() and SCRIPT_MOTOR.exists():
+        avisar("Baixando o motor de IA (só na primeira vez)…")
+        baixar_motor()
     if arq_local and achar_llama_server():
         if lm_ligado(cfg):
             modelos = cortes.modelos_lm_studio(url)
@@ -285,8 +291,8 @@ def preparar_lm_studio(cfg, avisar=lambda texto: None):
     if not lm_ligado(cfg):
         if not lms:
             motivo = "" if pode else " (ligar sozinho está desativado no configuracoes.ini)"
-            return (f"O LM Studio está desligado{motivo}.\n"
-                    "No PC: abra o LM Studio, carregue o modelo e ligue o servidor na aba Developer.")
+            return (f"A inteligência artificial está desligada{motivo}.\n"
+                    "No PC: abra o app, vá em Ajustes > Modelo de IA local, escolha o modelo e clique em Carregar.")
         avisar("O LM Studio estava desligado. Ligando o servidor, um minutinho…")
         rodar_lms(lms, ["server", "start"], 120)
         for _ in range(30):
@@ -341,9 +347,15 @@ def preparar_lm_studio(cfg, avisar=lambda texto: None):
 # "Descarregar" desliga.
 
 PASTA_LMSTUDIO = Path.home() / ".lmstudio"
-PASTA_MODELOS_PADRAO = r"%USERPROFILE%\.lmstudio\models"
-ARQ_SERVIDOR = cortes.BASE / "logs" / "servidor_ia.json"   # pid, arquivo e porta do llama-server do app
-ARQ_LOG_SERVIDOR = cortes.BASE / "logs" / "servidor_ia.log"
+# Sem o LM Studio: o motor (llama-server do llama.cpp com Vulkan, AMD e NVIDIA) fica em
+# motor_ia\ e os modelos em modelos\, os dois dentro da pasta do programa. O motor e
+# baixado pelo Setup / 1_INSTALAR.bat (app_arquivos\baixar_motor_ia.ps1) ou pelo app.
+# Se o LM Studio estiver instalado, o motor dele ainda serve de reserva.
+PASTA_MOTOR = cortes.BASE / "motor_ia"
+PASTA_MODELOS_PADRAO = str(cortes.BASE / "modelos")
+SCRIPT_MOTOR = cortes.BASE / "app_arquivos" / "baixar_motor_ia.ps1"
+ARQ_SERVIDOR = cortes.DADOS / "logs" / "servidor_ia.json"   # pid, arquivo e porta do llama-server do app
+ARQ_LOG_SERVIDOR = cortes.DADOS / "logs" / "servidor_ia.log"
 PARALELO = 4   # perguntas atendidas ao mesmo tempo (igual ao LM Studio)
 NOME_EXE = "llama-server"
 
@@ -359,7 +371,7 @@ def pasta_modelos_lmstudio():
 
 
 def pasta_modelos(cfg):
-    """A pasta dos modelos escolhida nos Ajustes (vazia = a do LM Studio)."""
+    """A pasta dos modelos escolhida nos Ajustes (vazia = modelos\\, na pasta do programa)."""
     texto = opcao_ia(cfg, "pasta_modelos") or PASTA_MODELOS_PADRAO
     return Path(os.path.expandvars(os.path.expanduser(texto)))
 
@@ -559,7 +571,11 @@ def soltar_lmstudio(lms, avisar=lambda texto: None):
 # --- o llama-server do app ---
 
 def achar_llama_server():
-    """O llama-server do LM Studio com Vulkan (o que usa a placa AMD), da versao mais nova."""
+    """O llama-server do proprio programa (motor_ia\\); se nao tiver, o do LM Studio
+    com Vulkan (o que usa a placa AMD), da versao mais nova."""
+    proprio = PASTA_MOTOR / (NOME_EXE + (".exe" if os.name == "nt" else ""))
+    if proprio.exists():
+        return proprio
     achados = []
     for pasta in (PASTA_LMSTUDIO / "extensions" / "backends").glob("llama.cpp-*vulkan*"):
         exe = pasta / (NOME_EXE + (".exe" if os.name == "nt" else ""))
@@ -568,6 +584,208 @@ def achar_llama_server():
             versao = tuple(int(x) for x in m.group(1).split(".")) if m else ()
             achados.append((versao, str(exe)))
     return Path(max(achados)[1]) if achados else None
+
+
+def versao_motor():
+    """A versao do motor proprio (ex.: b12973), ou "" se ele nao estiver instalado."""
+    try:
+        return (PASTA_MOTOR / "versao.txt").read_text(encoding="ascii").strip()
+    except OSError:
+        return ""
+
+
+def baixar_motor():
+    """Baixa (ou atualiza) o motor de IA para motor_ia\\. Desliga o modelo do app
+    antes, porque o Windows nao deixa trocar um .exe aberto. Devolve (ok, texto)."""
+    if not SCRIPT_MOTOR.exists():
+        return False, "Falta o arquivo app_arquivos\\baixar_motor_ia.ps1. Instale o programa de novo."
+    parar_servidor_proprio()
+    try:
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                            str(SCRIPT_MOTOR), "-Pasta", str(cortes.BASE)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=900, creationflags=sem_janela())
+    except Exception as e:
+        return False, f"Não consegui baixar o motor de IA ({e})."
+    linhas = [l.strip() for l in (r.stdout + r.stderr).splitlines() if l.strip()]
+    if r.returncode != 0 or not achar_llama_server():
+        detalhe = linhas[-1] if linhas else "sem detalhes"
+        if "acesso" in detalhe.lower() or "denied" in detalhe.lower():
+            detalhe += "\nSem permissão na pasta do programa: instale de novo pelo Setup."
+        return False, f"Não consegui baixar o motor de IA.\n{detalhe}"
+    return True, f"Motor de IA {versao_motor()} instalado." if versao_motor() else "Motor de IA instalado."
+
+
+# --- baixar modelos prontos (Ajustes > Modelo de IA local > Baixar modelo) ---
+# Arquivos .gguf do Hugging Face (versoes da Unsloth, as mais baixadas). Cada modelo
+# vai para a sua propria subpasta, junto com a parte de visao (mmproj), que o
+# mmproj_de acha sozinho: assim o mesmo modelo serve para fala e para gameplay.
+# "placa_gb": memoria de video para caber inteiro na placa, com o contexto.
+
+MODELOS_PRONTOS = [
+    # --- recomendados ---
+    {"nome": "Qwen 3.5 9B", "repo": "unsloth/Qwen3.5-9B-GGUF", "arquivo": "Qwen3.5-9B-Q6_K.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 7.8, "placa_gb": 10, "grupo": "recomendado",
+     "texto": "Fala e gameplay (tem visão). Bom em português. O mais equilibrado."},
+    {"nome": "Gemma 4 12B", "repo": "unsloth/gemma-4-12b-it-GGUF", "arquivo": "gemma-4-12b-it-Q5_K_M.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 8.0, "placa_gb": 11, "grupo": "recomendado",
+     "texto": "Escreve muito bem títulos e legendas. Também tem visão."},
+    {"nome": "Qwen 3.5 4B (leve)", "repo": "unsloth/Qwen3.5-4B-GGUF", "arquivo": "Qwen3.5-4B-Q5_K_M.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 3.6, "placa_gb": 6, "grupo": "recomendado",
+     "texto": "Para placas de 6 a 8 GB. Mais rápido, mas escolhe os momentos pior."},
+    # --- menores: cabem em qualquer placa, mas a IA fica fraca ---
+    {"nome": "Gemma 4 E4B", "repo": "unsloth/gemma-4-E4B-it-GGUF", "arquivo": "gemma-4-E4B-it-Q5_K_M.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 6.0, "placa_gb": 7, "grupo": "menor",
+     "texto": "Modelo pequeno. Funciona, mas escolhe momentos e escreve títulos bem pior que os recomendados."},
+    {"nome": "Gemma 4 E2B", "repo": "unsloth/gemma-4-E2B-it-GGUF", "arquivo": "gemma-4-E2B-it-Q5_K_M.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 4.1, "placa_gb": 5, "grupo": "menor",
+     "texto": "Modelo bem pequeno. Pode escolher momentos ruins e errar o formato da resposta (o corte dá erro)."},
+    {"nome": "Qwen 3.5 2B", "repo": "unsloth/Qwen3.5-2B-GGUF", "arquivo": "Qwen3.5-2B-Q8_0.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 2.5, "placa_gb": 4, "grupo": "menor",
+     "texto": "Muito pequeno. Só para PC bem fraco: os cortes saem fracos e às vezes dá erro."},
+    {"nome": "Qwen 3.5 0.8B", "repo": "unsloth/Qwen3.5-0.8B-GGUF", "arquivo": "Qwen3.5-0.8B-Q8_0.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 1.0, "placa_gb": 2, "grupo": "menor",
+     "texto": "Minúsculo, só para teste. Quase sempre escolhe mal e erra a resposta: não use para valer."},
+    # --- maiores: melhores, mas nao cabem numa placa comum ---
+    {"nome": "Gemma 4 26B A4B", "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "arquivo": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 16.9, "placa_gb": 19, "grupo": "maior",
+     "texto": "Grande. Se não couber na placa, uma parte vai para o processador e a RAM: fica lento, "
+              "ocupa muita memória e pode travar o PC."},
+    {"nome": "Qwen 3.5 27B", "repo": "unsloth/Qwen3.5-27B-GGUF", "arquivo": "Qwen3.5-27B-Q4_K_M.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 16.5, "placa_gb": 18, "grupo": "maior",
+     "texto": "Grande. Precisa de placa de 20 GB ou mais. Numa placa menor fica muito lento e pode travar o PC."},
+    {"nome": "Gemma 4 31B", "repo": "unsloth/gemma-4-31B-it-GGUF", "arquivo": "gemma-4-31B-it-Q4_K_M.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 18.2, "placa_gb": 21, "grupo": "maior",
+     "texto": "Muito grande. Precisa de placa de 24 GB. Numa placa menor fica muito lento e pode travar o PC."},
+    {"nome": "Qwen 3.5 35B A3B", "repo": "unsloth/Qwen3.5-35B-A3B-GGUF", "arquivo": "Qwen3.5-35B-A3B-Q4_K_M.gguf",
+     "visao": "mmproj-F16.gguf", "gb": 21.3, "placa_gb": 24, "grupo": "maior",
+     "texto": "Muito grande. Precisa de placa de 24 GB e bastante RAM. Numa placa menor pode travar o PC."},
+]
+GRUPOS_MODELOS = [("recomendado", "Recomendados"),
+                  ("menor", "Menores: cabem em qualquer placa, mas a IA fica fraca"),
+                  ("maior", "Maiores: melhores, mas pesados (podem travar o PC)")]
+URL_HF = "https://huggingface.co"
+
+
+def modelo_recomendado(memoria_placa):
+    """O primeiro recomendado que cabe inteiro na placa (memoria em bytes; None = nao sei)."""
+    bons = [m for m in MODELOS_PRONTOS if m["grupo"] == "recomendado"]
+    if not memoria_placa:
+        return bons[0]
+    gb = memoria_placa / 1024 ** 3
+    for m in bons:
+        if m["placa_gb"] <= gb + 0.5:
+            return m
+    return bons[-1]
+
+
+def compatibilidade(modelo, memoria_placa):
+    """("ok" | "fraco" | "pesado", texto curto) do modelo para esta placa."""
+    gb = memoria_placa / 1024 ** 3 if memoria_placa else None
+    if gb is not None and modelo["placa_gb"] > gb + 0.5:
+        return "pesado", "⚠ Não cabe: pode travar"
+    if modelo["grupo"] == "maior":
+        return "pesado", "⚠ Pesado"
+    if modelo["grupo"] == "menor":
+        return "fraco", "⚠ Fraco: pode dar erro"
+    return "ok", "Compatível"
+
+
+def pasta_do_modelo_pronto(cfg, modelo):
+    return pasta_modelos(cfg) / modelo["repo"].split("/")[-1]
+
+
+def modelo_pronto_baixado(cfg, modelo):
+    """O .gguf do modelo, se ele ja foi baixado inteiro (senao None)."""
+    arq = pasta_do_modelo_pronto(cfg, modelo) / modelo["arquivo"]
+    return arq if arq.is_file() else None
+
+
+def baixar_modelo(cfg, modelo, progresso=lambda feito, total, nome: None, parar=None):
+    """Baixa o modelo (e a parte de visao) do Hugging Face para a pasta dos modelos.
+    Continua de onde parou se o download anterior foi interrompido (arquivo .part).
+    - `progresso(bytes_feitos, bytes_total, nome_do_arquivo)`, chamado de vez em quando;
+    - `parar`: threading.Event; ligado, para e levanta DownloadCancelado.
+    Devolve o caminho do .gguf do modelo."""
+    import requests
+    pasta = pasta_do_modelo_pronto(cfg, modelo)
+    try:
+        pasta.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        raise cortes.ErroAmigavel(f"Não consegui criar a pasta do modelo:\n{pasta}\n({e})")
+    arquivos = [modelo["arquivo"]] + ([modelo["visao"]] if modelo.get("visao") else [])
+
+    # tamanhos exatos (para a barra, para conferir o espaco e o arquivo no fim)
+    tamanhos = {}
+    try:
+        r = requests.get(f"{URL_HF}/api/models/{modelo['repo']}/tree/main", timeout=30)
+        r.raise_for_status()
+        tamanhos = {f["path"]: int(f["size"]) for f in r.json() if f.get("type") == "file"}
+    except Exception:
+        pass  # sem a lista, baixa assim mesmo (a barra fica pelo tamanho aproximado)
+    for nome in arquivos:
+        if tamanhos and nome not in tamanhos:
+            raise cortes.ErroAmigavel(f"O arquivo {nome} não está mais no Hugging Face "
+                                      f"({modelo['repo']}). Atualize o programa.")
+    total = sum(tamanhos.get(n, 0) for n in arquivos) or int(modelo["gb"] * 1024 ** 3)
+
+    def ja_tem(nome):
+        arq = pasta / nome
+        return arq.is_file() and (not tamanhos or arq.stat().st_size == tamanhos[nome])
+
+    def parcial(nome):
+        p = pasta / (nome + ".part")
+        return p.stat().st_size if p.exists() else 0
+
+    falta = sum(tamanhos.get(n, 0) - parcial(n) for n in arquivos if not ja_tem(n))
+    livre = shutil.disk_usage(pasta).free
+    if falta and livre < falta + 1024 ** 3:
+        raise cortes.ErroAmigavel(f"Falta espaço no disco: precisa de {falta / 1024 ** 3:.1f} GB e "
+                                  f"tem {livre / 1024 ** 3:.1f} GB livres em {pasta.anchor}.")
+
+    feito = sum(tamanhos.get(n, 0) for n in arquivos if ja_tem(n))
+    for nome in arquivos:
+        destino = pasta / nome
+        if ja_tem(nome):
+            continue
+        parte = pasta / (nome + ".part")
+        inicio = parcial(nome)
+        cabecalho = {"Range": f"bytes={inicio}-"} if inicio else {}
+        url = f"{URL_HF}/{modelo['repo']}/resolve/main/{nome}?download=true"
+        try:
+            with requests.get(url, headers=cabecalho, stream=True, timeout=(20, 120)) as r:
+                if r.status_code == 416:      # o .part ja estava completo
+                    r.close()
+                elif r.status_code not in (200, 206):
+                    raise cortes.ErroAmigavel(f"O Hugging Face respondeu com erro {r.status_code} "
+                                              f"ao baixar {nome}.")
+                else:
+                    if r.status_code == 200:  # o servidor nao continuou: comeca do zero
+                        inicio = 0
+                    feito += inicio
+                    ultimo = 0.0
+                    with open(parte, "ab" if inicio else "wb") as f:
+                        for pedaco in r.iter_content(chunk_size=1024 * 1024):
+                            if parar is not None and parar.is_set():
+                                raise DownloadCancelado()
+                            if pedaco:
+                                f.write(pedaco)
+                                feito += len(pedaco)
+                                if time.time() - ultimo > 0.4:
+                                    ultimo = time.time()
+                                    progresso(feito, total, nome)
+        except (DownloadCancelado, cortes.ErroAmigavel):
+            raise
+        except Exception as e:
+            raise cortes.ErroAmigavel(f"O download de {nome} parou ({str(e)[:150]}).\n"
+                                      "Clique em Baixar de novo: ele continua de onde parou.")
+        if tamanhos and parte.stat().st_size != tamanhos[nome]:
+            raise cortes.ErroAmigavel(f"O arquivo {nome} veio incompleto. Clique em Baixar de novo: "
+                                      "ele continua de onde parou.")
+        os.replace(parte, destino)
+        progresso(feito, total, nome)
+    return pasta / modelo["arquivo"]
 
 
 def porta_lm(cfg):
@@ -625,8 +843,8 @@ def iniciar_servidor(cfg, arq, avisar=lambda texto: None, camadas="all"):
     no processador e na RAM) e avisa."""
     exe = achar_llama_server()
     if not exe:
-        return {"ok": False, "texto": "Não achei o llama-server com Vulkan. Ele vem com o LM Studio: abra o "
-                                      "LM Studio e baixe o motor \"Vulkan llama.cpp\" (aba Runtime)."}
+        return {"ok": False, "texto": "Falta o motor de IA. Clique em \"Baixar o motor de IA\" "
+                                      "(Ajustes > Modelo de IA local)."}
     arq = Path(arq)
     porta = porta_lm(cfg)
     nome = apelido(arq)

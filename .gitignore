@@ -32,6 +32,13 @@ logs/
 *.webm
 *.part
 
+# Motor e modelos de IA local (baixados, pesados)
+motor_ia/
+modelos/
+
+# Instaladores gerados (instalador/GERAR_INSTALADOR.bat)
+instalador/Output/
+
 # Sistema
 Thumbs.db
 desktop.ini

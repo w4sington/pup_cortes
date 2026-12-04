@@ -1,0 +1,16 @@
+MODELOS DE IA DO PUP CORTES
+===========================
+
+Coloque nesta pasta os arquivos .gguf dos modelos de IA.
+Pode ser em subpastas (uma por modelo).
+
+Depois abra o app > Ajustes > Modelo de IA local, escolha o modelo
+na lista e clique em Carregar. Nao precisa do LM Studio.
+
+Videos com fala: qualquer modelo de texto (ex.: Gemma, Qwen).
+Gameplay: modelo com visao. Coloque o arquivo mmproj-*.gguf na
+mesma pasta do modelo.
+
+Onde baixar: huggingface.co (procure o nome do modelo + "GGUF").
+Escolha um tamanho que caiba na memoria da placa de video
+(com 16 GB, um modelo de ate uns 12 GB).

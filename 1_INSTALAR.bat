@@ -35,24 +35,49 @@ if not defined PY (
 echo Python encontrado: %PY%
 echo.
 
-echo [1/4] Criando o ambiente do programa...
+echo [1/5] Criando o ambiente do programa...
 if not exist ".venv\Scripts\python.exe" %PY% -m venv .venv
 if not exist ".venv\Scripts\python.exe" goto erro
 set "VPY=.venv\Scripts\python.exe"
 
 echo.
-echo [2/4] Instalando os componentes (pode demorar alguns minutos)...
+echo [2/5] Instalando os componentes (pode demorar alguns minutos)...
 "%VPY%" -m pip install --upgrade pip
 "%VPY%" -m pip install -r requirements.txt
 if errorlevel 1 goto erro
 
 echo.
-echo [3/4] Instalando o suporte a placa de video NVIDIA para o Whisper...
+echo [3/5] Detectando a placa de video...
+set "PLACAS="
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "(Get-CimInstance Win32_VideoController).Name -join ' / '"`) do set "PLACAS=%%P"
+if defined PLACAS (echo    Placa^(s^) encontrada^(s^): %PLACAS%) else (echo    Nao consegui ler o nome da placa de video.)
+
+echo %PLACAS% | findstr /i "NVIDIA GeForce Quadro RTX" >nul
+if not errorlevel 1 goto placa_nvidia
+echo %PLACAS% | findstr /i "AMD Radeon" >nul
+if not errorlevel 1 goto placa_amd
+goto placa_outra
+
+:placa_nvidia
+echo    Placa NVIDIA: instalando o suporte CUDA para o Whisper...
 "%VPY%" -m pip install nvidia-cublas-cu12 "nvidia-cudnn-cu12>=9,<10"
 if errorlevel 1 echo    Nao deu, mas tudo bem: o Whisper vai usar o processador.
+goto placa_fim
+
+:placa_amd
+echo    Placa AMD: os videos vao ser gerados na placa ^(AMF^).
+echo    O Whisper ^(transcricao^) so usa placa NVIDIA, entao ele vai usar o processador.
+echo    Removendo o suporte NVIDIA, se tiver sido instalado antes ^(nao serve para AMD^)...
+"%VPY%" -m pip uninstall -y -q nvidia-cublas-cu12 nvidia-cudnn-cu12 nvidia-cuda-nvrtc-cu12 >nul 2>&1
+goto placa_fim
+
+:placa_outra
+echo    Nenhuma placa NVIDIA ou AMD encontrada: tudo vai rodar no processador.
+
+:placa_fim
 
 echo.
-echo [4/4] Verificando o FFmpeg...
+echo [4/5] Verificando o FFmpeg...
 where ffmpeg >nul 2>&1
 if errorlevel 1 (
     if exist "ffmpeg\bin\ffmpeg.exe" (
@@ -64,6 +89,12 @@ if errorlevel 1 (
 ) else (
     echo    FFmpeg ja esta instalado.
 )
+
+echo.
+echo [5/5] Instalando o motor de IA local (llama.cpp Vulkan, sem o LM Studio)...
+powershell -NoProfile -ExecutionPolicy Bypass -File "app_arquivos\baixar_motor_ia.ps1" -Pasta "%CD%"
+if errorlevel 1 echo    Nao deu agora. Da para baixar depois no app: Ajustes ^> Modelo de IA local.
+if not exist "modelos" mkdir modelos
 
 if not exist "entrada" mkdir entrada
 if not exist "saida" mkdir saida

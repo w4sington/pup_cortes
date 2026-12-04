@@ -36,7 +36,8 @@ static class PupCortes
         if (!File.Exists(pythonw))
         {
             Avisar("O programa ainda não foi instalado neste computador.\n\n" +
-                   "Peça para um adulto abrir o 1_INSTALAR.bat (só na primeira vez).");
+                   "Peça para um adulto abrir o 1_INSTALAR.bat (só na primeira vez)\n" +
+                   "ou instalar de novo pelo Setup_PupCortes.exe.");
             return;
         }
 

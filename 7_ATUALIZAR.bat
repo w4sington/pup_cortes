@@ -34,7 +34,7 @@ if not exist ".git" (
 
 for /f %%h in ('git rev-parse HEAD') do set "ANTES=%%h"
 
-echo [1/3] Baixando a versao nova...
+echo [1/4] Baixando a versao nova...
 git pull --ff-only
 if errorlevel 1 (
     echo.
@@ -55,7 +55,7 @@ if "%ANTES%"=="%DEPOIS%" (
 )
 
 echo.
-echo [2/3] Conferindo os componentes...
+echo [2/4] Conferindo os componentes...
 if exist ".venv\Scripts\python.exe" (
     ".venv\Scripts\python.exe" -m pip install -q -r requirements.txt
 ) else (
@@ -63,7 +63,17 @@ if exist ".venv\Scripts\python.exe" (
 )
 
 echo.
-echo [3/3] Conferindo o pup_cortes.exe...
+echo [3/4] Conferindo o motor de IA...
+if exist "motor_ia\llama-server.exe" (
+    echo    Ja instalado. Para a versao mais nova: app ^> Ajustes ^> Atualizar o motor de IA.
+) else (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "app_arquivos\baixar_motor_ia.ps1" -Pasta "%CD%"
+    if errorlevel 1 echo    Nao deu agora. O app baixa sozinho quando abrir os Ajustes.
+)
+if not exist "modelos" mkdir modelos
+
+echo.
+echo [4/4] Conferindo o pup_cortes.exe...
 git diff --quiet %ANTES% %DEPOIS% -- app_arquivos/pup_cortes.cs app_arquivos/icone.ico
 if errorlevel 1 (
     if exist "pup_cortes.exe" del /q "pup_cortes.exe"

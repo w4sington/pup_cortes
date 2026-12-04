@@ -5,7 +5,8 @@
 
 O QUE ELE FAZ
   1. Transcreve tudo o que e falado no video (Whisper)
-  2. O Gemma, rodando no LM Studio, escolhe os melhores momentos
+  2. Uma IA rodando no proprio PC (ex.: Qwen ou Gemma) escolhe os
+     melhores momentos. Nao precisa do LM Studio.
   3. Corta, deixa em pe (9:16) seguindo o rosto e coloca legenda animada
   4. Cria uma CAPA (thumbnail) para cada corte, com texto chamativo
   5. Escreve titulo, legenda de postagem e hashtags de cada corte
@@ -14,11 +15,22 @@ O QUE ELE FAZ
 ---------------------------------------------------------------------
  INSTALACAO (so na primeira vez)
 ---------------------------------------------------------------------
+  JEITO FACIL: abra o Setup_PupCortes.exe e siga as telas.
+     - Ele instala tudo sozinho (precisa de internet) e cria o atalho.
+     - Os videos e cortes ficam em Documentos\Pup Cortes.
+     - Para atualizar, abra o Setup da versao nova por cima.
+
+  PELA PASTA (sem o Setup):
   1. Extraia esta pasta num lugar facil, ex.: C:\Cortes
      (evite caminhos com acento ou dentro do OneDrive)
   2. Clique duas vezes no 1_INSTALAR.bat e espere terminar.
      - Se ele instalar o Python, feche e abra o 1_INSTALAR.bat de novo.
   3. Pronto.
+
+  DEPOIS (nos dois jeitos), so na primeira vez:
+  - Abra o pup_cortes, clique em "Ajustes" e, em "Modelo de IA local",
+    clique em "Baixar modelo...". Baixe o que estiver marcado com
+    a estrela (Recomendado) e responda "Sim" para carregar.
 
 
 ---------------------------------------------------------------------
@@ -30,13 +42,14 @@ O QUE ELE FAZ
 
 
 ---------------------------------------------------------------------
- PREPARANDO O LM STUDIO (toda vez que for usar)
+ A INTELIGENCIA ARTIFICIAL (sem o LM Studio)
 ---------------------------------------------------------------------
-  1. Abra o LM Studio e carregue o Gemma 4 12B.
-  2. Na hora de carregar, aumente o "Context Length" para 8192
-     (ou mais). Com o padrao de 4096 a IA pode nao dar conta.
-  3. Va na aba "Developer" (icone </>) e ligue o servidor
-     (tem que aparecer "Status: Running").
+  O programa tem o proprio motor de IA. Nao precisa abrir nada:
+  quando voce clica em "Fazer cortes", ele liga a IA sozinho com o
+  ultimo modelo carregado.
+
+  Para trocar ou baixar modelos: "Ajustes" > "Modelo de IA local".
+  (veja mais abaixo, em PUP_CORTES)
 
 
 ---------------------------------------------------------------------
@@ -61,32 +74,37 @@ O QUE ELE FAZ
   - Link que parou de baixar? O YouTube muda sempre: em "Ajustes",
     clique em "Atualizar o baixador".
   - So baixe videos de canais que autorizaram os cortes.
-  - Se o LM Studio estiver desligado, o programa tenta ligar sozinho.
+  - Se a IA estiver desligada, o programa liga sozinho.
   - Pode fechar a janela no meio: os cortes continuam, e quando
     abrir de novo ele mostra o andamento.
   - O botao "Voltar" leva para a tela inicial sem esquecer o video
     escolhido. Se os cortes estiverem rodando, eles continuam por tras.
   - O botao "Ajustes" (o da engrenagem) muda a cor da legenda, o credito (@ do
     canal) e quantos cortes fazer.
-  - Modelo de IA local (em "Ajustes"): baixe o arquivo .gguf,
-    ponha na pasta dos modelos (padrao: a do LM Studio,
-    %USERPROFILE%\.lmstudio\models), escolha na lista e clique em
-    "Carregar". Ele vai inteiro para a placa de video, sem abrir o
-    LM Studio e SEM prender copia na RAM: o app roda o llama-server
-    (o motor Vulkan que vem com o LM Studio) do jeito certo. O LM
-    Studio, com "Keep Model in Memory", travava uma copia do modelo
-    na RAM e o PC ficava sem memoria.
-    "Descarregar" libera a placa e a RAM, e "Testar" faz uma
-    pergunta rapida ao modelo. O modelo fica em
-    http://127.0.0.1:1234/v1 (formato OpenAI), com o mesmo nome do
-    LM Studio (ex.: qwen/qwen3.5-9b): o programa e os scripts
-    continuam iguais. Ele responde sem o "pensar" antes (mais rapido).
-    Se o .gguf vier com um arquivo mmproj (a parte de "ver" imagens),
-    deixe os dois na mesma pasta. O .gguf pode estar em qualquer pasta.
-    Ao carregar, o LM Studio descarrega e desliga o servidor dele (o
-    app pergunta antes). O modelo continua ligado com o app fechado;
-    depois de reiniciar o PC, o "Fazer cortes" liga ele sozinho.
-    O que o modelo escreve fica em logs\servidor_ia.log.
+  - Modelo de IA local (em "Ajustes"):
+    * "Baixar modelo..." mostra os modelos prontos para baixar.
+      O marcado com estrela (Recomendado) e o melhor para a sua placa
+      de video. Os "Menores" cabem em qualquer placa mas a IA fica
+      fraca (pode escolher mal e dar erro). Os "Maiores" sao melhores
+      mas, se nao couberem na placa, ficam lentos e podem travar o PC.
+      O download pode ser parado: na proxima vez continua de onde parou.
+    * Os modelos ficam na pasta "modelos" do programa ("Abrir a pasta").
+      Tambem da para por la um .gguf baixado por fora (junto com o
+      arquivo mmproj, se tiver, que e a parte de "ver" imagens).
+    * Escolha na lista e clique em "Carregar". Ele vai inteiro para a
+      placa de video, sem prender copia na RAM.
+    * O motor de IA (llama.cpp, versao Vulkan: AMD e NVIDIA) e baixado
+      sozinho na primeira vez. "Atualizar o motor de IA" pega a versao
+      mais nova.
+    * "Descarregar" libera a placa e a RAM, e "Testar" faz uma
+      pergunta rapida ao modelo. O modelo fica em
+      http://127.0.0.1:1234/v1 (formato OpenAI). Ele responde sem o
+      "pensar" antes (mais rapido).
+    * O modelo continua ligado com o app fechado; depois de reiniciar
+      o PC, o "Fazer cortes" liga ele sozinho.
+    * Se o LM Studio estiver instalado, o app ainda funciona com ele
+      (ao carregar pelo app, o LM Studio sai da frente; o app pergunta).
+    * O que o modelo escreve fica em logs\servidor_ia.log.
   - O pup_cortes.exe precisa ficar nesta pasta (ele usa o que o
     1_INSTALAR.bat instalou). Na area de trabalho, use o atalho.
 
@@ -170,11 +188,12 @@ O QUE ELE FAZ
 ---------------------------------------------------------------------
  PROBLEMAS COMUNS
 ---------------------------------------------------------------------
-  "Nao consegui falar com o LM Studio"
-     -> o servidor do LM Studio nao esta ligado (veja acima).
+  "Nao consegui falar com a inteligencia artificial"
+     -> abra o app > Ajustes > Modelo de IA local, escolha o modelo
+        e clique em Carregar.
 
   "A IA nao respondeu direito"
-     -> aumente o Context Length do modelo no LM Studio para 8192.
+     -> use um dos modelos Recomendados (os Menores erram mais).
 
   Primeira vez demorando muito no "Transcrevendo"
      -> normal: ele baixa o modelo do Whisper (~1,6 GB) uma vez so.
