@@ -17,8 +17,9 @@ echo [1/3] Gerando o pup_cortes.exe...
 call "..\app_arquivos\criar_exe.bat" || goto erro
 cd /d "%~dp0"
 
-rem Uma versao so para os dois Setups (data e hora): o app compara com o Release do GitHub
-for /f %%v in ('powershell -NoProfile -Command "Get-Date -Format yyyy.MM.dd.HHmm"') do set "VERSAO=%%v"
+rem A versao vem do versao.txt (ex.: 1.0.1): o app compara com o Release do GitHub.
+rem Para lancar uma versao nova, aumente o numero no versao.txt antes de gerar.
+set /p VERSAO=<"..\versao.txt"
 if not exist "Output" mkdir "Output"
 > "Output\versao.txt" echo %VERSAO%
 echo    Versao: %VERSAO%

@@ -13,10 +13,10 @@
 ;   - videos, cortes e logs ficam em Documentos\Pup Cortes (o arquivo instalado.txt
 ;     avisa o cortes.py disso).
 
-; A versao (ex.: 2026.12.04.1530) vem do GERAR_INSTALADOR.bat; o app compara ela com o
+; A versao (ex.: 1.0.1) vem do versao.txt, pelo GERAR_INSTALADOR.bat; o app compara ela com o
 ; ultimo Release do GitHub (tag v<versao>) para avisar que tem atualizacao.
 #ifndef Versao
-  #define Versao GetDateTimeString('yyyy.mm.dd.hhnn', '', '')
+  #define Versao "1.0.1"
 #endif
 #define Nome "Pup Cortes"
 #define Src ".."
