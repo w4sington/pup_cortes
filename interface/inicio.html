@@ -1739,7 +1739,14 @@
 
     async function escolherViaDialogo() {
       if (S.videoState === "baixando") return;
-      const caminho = await api().escolher_arquivo();
+      let caminho;
+      try {
+        caminho = await api().escolher_arquivo();
+      } catch (e) {
+        api().erro_tela("escolher_arquivo: " + (e && e.message || e));
+        toast("Não consegui abrir a janela para procurar o vídeo. Arraste o vídeo para cá.", "erro");
+        return;
+      }
       if (caminho) usarVideo(caminho);
     }
 

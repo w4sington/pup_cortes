@@ -201,7 +201,7 @@ class Api:
     # --- video ------------------------------------------------------------------
     def escolher_arquivo(self):
         import webview
-        tipos = " ".join("*" + e for e in sorted(cortes.EXTENSOES))
+        tipos = ";".join("*" + e for e in sorted(cortes.EXTENSOES))  # o pywebview so aceita ";"
         inicial = cortes.PASTA_ENTRADA if cortes.PASTA_ENTRADA.exists() else Path.home()
         r = self._janela.create_file_dialog(webview.FileDialog.OPEN, directory=str(inicial),
                                             file_types=(f"Vídeos ({tipos})", "Todos os arquivos (*.*)"))
