@@ -120,7 +120,9 @@ O modelo é o `configuracoes.exemplo.ini`.
 
 | Arquivo | O que é |
 |---|---|
-| `app_cortes.pyw` | O app com janela |
+| `app_cortes.pyw` | O app: abre a janela nova e, se ela não puder abrir, a clássica (Tkinter). `--classico` força a clássica |
+| `app_web.py` + `interface/` | A janela nova (visual "Névoa", em HTML, no WebView2 do Windows): Início, Trabalhando, Pronto, Erro e Ajustes. O `app_web.py` liga a tela ao Python |
+| `design/` | O sistema visual e os protótipos das telas (ver `design/DESIGN.md`) |
 | `cortes.py` | O motor: transcreve, escolhe, corta, faz capas e o `POSTAGENS.txt` |
 | `gameplay.py` | O modo Gameplay (a IA assiste as imagens) |
 | `controle.py` | Liga a IA local (motor, modelos, download), baixa vídeos e roda o `cortes.py` em segundo plano |

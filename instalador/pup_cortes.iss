@@ -69,6 +69,9 @@ Name: "{userdocs}\{#Nome}\saida"; Flags: uninsneveruninstall
 
 [Files]
 Source: "{#Src}\app_cortes.pyw"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Src}\app_web.py"; DestDir: "{app}"; Flags: ignoreversion
+; A janela nova (HTML), aberta pelo app_web.py
+Source: "{#Src}\interface\*"; DestDir: "{app}\interface"; Flags: ignoreversion recursesubdirs
 Source: "{#Src}\cortes.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\controle.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\formatar.py"; DestDir: "{app}"; Flags: ignoreversion

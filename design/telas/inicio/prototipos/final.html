@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pup_cortes — Início (Final)</title>
+  <style>
+    :root {
+      --fundo: #F5F8FD;
+      --fundo-aurora:
+        radial-gradient(1200px 600px at 10% -10%, #DCEBFF 0%, transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, #D6F7FF 0%, transparent 55%),
+        radial-gradient(800px 600px at 50% 120%, #EEE9FF 0%, transparent 60%);
+      --vidro: rgba(255, 255, 255, 0.68);
+      --vidro-forte: rgba(255, 255, 255, 0.86);
+      --vidro-borda: rgba(255, 255, 255, 0.9);
+      --linha: rgba(15, 23, 42, 0.08);
+
+      --texto: #0F172A;
+      --texto-2: #475569;
+      --texto-3: #94A3B8;
+
+      --azul: #2563EB;
+      --azul-forte: #1D4ED8;
+      --ciano: #00D4FF;
+      --marinho: #0F172A;
+      --degrade-marca: linear-gradient(135deg, #2563EB 0%, #3B82F6 45%, #00D4FF 100%);
+      --azul-suave: #EAF1FF;
+
+      --verde: #16A34A;
+      --verde-suave: #E8F8EE;
+      --ambar: #D97706;
+      --ambar-suave: #FFF5E1;
+      --vermelho: #DC2626;
+      --vermelho-suave: #FDECEC;
+
+      --rapido: 140ms;
+      --medio: 240ms;
+      --lento: 420ms;
+      --suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --fonte-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --fonte-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--fonte-texto);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--texto);
+      background-color: var(--fundo);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora-bg {
+      position: fixed;
+      inset: -8%;
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--fundo-aurora);
+      animation: auroraFloat 40s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes auroraFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(-1.5%, 1.2%, 0) scale(1.03); }
+      100% { transform: translate3d(1.5%, -1%, 0) scale(1.01); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra do topo */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px) saturate(1.5);
+      border-bottom: 1px solid var(--linha);
+      box-shadow: 0 1px 0 var(--vidro-borda) inset, 0 4px 18px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--texto);
+    }
+
+    .brand-logo-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      padding: 2px;
+      background: var(--degrade-marca);
+      box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      display: block;
+      object-fit: cover;
+      background: #0F172A;
+    }
+
+    .brand-name {
+      font-family: var(--fonte-titulo);
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.045);
+      border: 1px solid var(--linha);
+    }
+
+    .nav-tab-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      transition: transform var(--medio) var(--mola), width var(--medio) var(--suave);
+      z-index: 0;
+    }
+
+    .nav-tab {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--texto-2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color var(--rapido) var(--suave);
+      white-space: nowrap;
+    }
+
+    .nav-tab[aria-selected="true"] {
+      color: var(--texto);
+      font-weight: 600;
+    }
+
+    .ia-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--vidro-forte);
+      border: 1px solid var(--linha);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--texto);
+      cursor: pointer;
+      transition: transform var(--rapido) var(--suave), box-shadow var(--rapido) var(--suave), background var(--rapido) var(--suave);
+      white-space: nowrap;
+    }
+
+    .ia-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.2);
+      background: #FFFFFF;
+    }
+
+    .ia-pill:active { transform: scale(0.97); }
+
+    .ia-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--texto-3);
+      flex-shrink: 0;
+    }
+
+    .ia-pill[data-ia="pronta"] .ia-dot {
+      background: var(--verde);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+      animation: iaPulse 2s ease-in-out infinite;
+    }
+
+    .ia-pill[data-ia="sem-visao"] .ia-dot {
+      background: var(--ambar);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+    }
+
+    .ia-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(37, 99, 235, 0.22);
+      border-top-color: var(--azul);
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    .ia-pill[data-ia="ligando"] .ia-dot { display: none; }
+    .ia-pill[data-ia="ligando"] .ia-spinner { display: inline-block; }
+
+    @keyframes iaPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: var(--vidro-forte);
+      color: var(--texto-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform var(--rapido) var(--suave), color var(--rapido) var(--suave), background var(--rapido) var(--suave);
+    }
+
+    .icon-btn:hover {
+      color: var(--texto);
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* Faixa de atualização */
+    .update-banner {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--medio) var(--suave), opacity var(--medio) var(--suave);
+    }
+
+    .update-banner.is-visible {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .update-banner-inner { overflow: hidden; }
+
+    .update-banner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 24px;
+      background: rgba(255, 245, 225, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(217, 119, 6, 0.18);
+      font-size: 13px;
+      color: #78350F;
+    }
+
+    .btn-mini-amber {
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      background: #FFFFFF;
+      color: #92400E;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      border: 0;
+      background: transparent;
+      color: var(--azul);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background var(--rapido) var(--suave), transform var(--rapido) var(--suave);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover { background: var(--azul-suave); }
+    .btn-ghost:active { transform: scale(0.97); }
+    .btn-ghost.subtle { color: var(--texto-2); font-weight: 500; }
+    .btn-ghost.subtle:hover { background: rgba(15, 23, 42, 0.06); color: var(--texto); }
+
+    /* Conteúdo principal */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 968px;
+      margin: 0 auto;
+      padding: 18px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cascade {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: cascadeIn var(--lento) var(--suave) forwards;
+    }
+    .cascade-1 { animation-delay: 0ms; }
+    .cascade-2 { animation-delay: 40ms; }
+    .cascade-3 { animation-delay: 80ms; }
+    .cascade-4 { animation-delay: 120ms; }
+
+    @keyframes cascadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--fonte-titulo);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .glass-card {
+      background: var(--vidro);
+      backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid var(--linha);
+      box-shadow:
+        0 1px 0 var(--vidro-borda) inset,
+        0 8px 24px -12px rgba(15, 23, 42, 0.12),
+        0 2px 6px -2px rgba(15, 23, 42, 0.05);
+      border-radius: 20px;
+    }
+
+    /* === VARIAÇÃO B: GRADE EM DUAS COLUNAS === */
+    .two-col-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* Coluna esquerda: vídeo */
+    .video-stage {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 292px;
+    }
+
+    .video-stage.is-error {
+      border-color: rgba(220, 38, 38, 0.28);
+      background: rgba(253, 236, 236, 0.68);
+    }
+
+    .dropzone {
+      position: relative;
+      flex: 1;
+      min-height: 256px;
+      border-radius: 16px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.56);
+      cursor: pointer;
+      transition: background var(--medio) var(--suave);
+      overflow: hidden;
+    }
+
+    .dropzone-border-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .dropzone-border-rect {
+      fill: none;
+      stroke: url(#brandDashGrad);
+      stroke-width: 1.75;
+      stroke-dasharray: 7 7;
+      animation: dashDrift 12s linear infinite;
+    }
+
+    @keyframes dashDrift { to { stroke-dashoffset: -56; } }
+
+    .dropzone:hover { background: rgba(255, 255, 255, 0.8); }
+    .dropzone.is-dragging { background: rgba(234, 241, 255, 0.88); }
+    .dropzone.is-dragging .dropzone-border-rect {
+      stroke-dasharray: none;
+      stroke-width: 2.25;
+      animation: none;
+    }
+
+    .dropzone-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--azul-suave);
+      color: var(--azul);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--medio) var(--mola);
+    }
+
+    .dropzone:hover .dropzone-icon { transform: translateY(-2px); }
+    .dropzone.is-dragging .dropzone-icon { transform: translateY(-6px) scale(1.06); }
+
+    .dropzone-main-text {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--texto);
+    }
+
+    .dropzone-main-text strong { color: var(--azul); font-weight: 600; }
+
+    .url-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 4px 4px 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--linha);
+      border-radius: 12px;
+      transition: border-color var(--rapido) var(--suave), box-shadow var(--rapido) var(--suave);
+    }
+
+    .url-bar:focus-within {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    .url-bar input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--texto);
+      height: 36px;
+      outline: none;
+    }
+
+    .url-bar input::placeholder { color: var(--texto-3); }
+
+    .btn-secondary {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--linha);
+      background: var(--vidro-forte);
+      color: var(--texto);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--rapido) var(--suave), transform var(--rapido) var(--suave);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { background: #FFFFFF; }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .dropzone-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--texto-2);
+    }
+
+    /* Cartão interno de vídeo na coluna esquerda */
+    .video-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .thumb-16-9 {
+      width: 100%;
+      max-height: 170px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #E2E8F0;
+      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25);
+    }
+
+    .thumb-16-9.landing {
+      animation: thumbLand var(--medio) var(--mola) forwards;
+    }
+
+    @keyframes thumbLand {
+      from { opacity: 0; transform: scale(0.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .video-title {
+      margin: 0;
+      font-family: var(--fonte-titulo);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .video-meta {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--texto-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .video-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.08);
+      border-radius: 10px;
+    }
+
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    @keyframes shimmer { to { transform: translateX(100%); } }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--degrade-marca);
+      transition: width var(--medio) var(--suave);
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+      animation: shimmer 1.3s linear infinite;
+    }
+
+    .download-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--texto-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .error-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 18px 12px;
+    }
+
+    .error-icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--vermelho-suave);
+      color: var(--vermelho);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Coluna direita: painel de configurações e ação */
+    .options-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .panel-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .opt-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .opt-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--texto-2);
+    }
+
+    .seg-control {
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--linha);
+      width: 100%;
+    }
+
+    .seg-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 10px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.14), 0 1px 0 rgba(255, 255, 255, 0.95) inset;
+      transition: transform var(--medio) var(--mola), width var(--medio) var(--suave);
+      z-index: 0;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      color: var(--texto-2);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color var(--rapido) var(--suave);
+    }
+
+    .seg-btn[aria-pressed="true"] { color: var(--texto); }
+
+    .seg-type-btn {
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .seg-type-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .seg-type-sub {
+      font-size: 11px;
+      color: var(--texto-2);
+      line-height: 1.25;
+    }
+
+    .seg-qty-btn {
+      padding: 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .gameplay-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--medio) var(--suave), opacity var(--medio) var(--suave);
+    }
+
+    .gameplay-drawer.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .gameplay-drawer-inner {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: rgba(255, 255, 255, 0.85);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--texto);
+      outline: none;
+      transition: border-color var(--rapido) var(--suave), box-shadow var(--rapido) var(--suave);
+    }
+
+    .text-input:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--texto-2);
+    }
+
+    .vision-warning {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--ambar-suave);
+      border: 1px solid rgba(217, 119, 6, 0.22);
+      color: #92400E;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .vision-warning.is-visible { display: flex; }
+
+    .cta-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--linha);
+    }
+
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--degrade-marca);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 10px 22px -8px rgba(37, 99, 235, 0.55);
+      transition: transform var(--rapido) var(--suave), filter var(--rapido) var(--suave);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) { transform: scale(0.97); }
+
+    .btn-primary:disabled {
+      background: rgba(15, 23, 42, 0.12);
+      color: rgba(15, 23, 42, 0.42);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.shine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+      transform: skewX(-20deg);
+      animation: btnShine 700ms var(--suave) forwards;
+    }
+
+    @keyframes btnShine { to { left: 130%; } }
+
+    .cta-reason {
+      font-size: 12px;
+      color: var(--texto-2);
+      min-height: 18px;
+      text-align: center;
+    }
+
+    /* Meus cortes / Como funciona */
+    .bottom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--fonte-titulo);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .recent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .recent-card {
+      padding: 10px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      border: 1px solid var(--linha);
+      background: var(--vidro);
+      backdrop-filter: blur(18px);
+      transition: transform var(--medio) var(--suave), box-shadow var(--medio) var(--suave), background var(--rapido) var(--suave);
+    }
+
+    .recent-card:hover {
+      transform: translateY(-2px);
+      background: var(--vidro-forte);
+      box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    .recent-cover {
+      position: relative;
+      width: 58px;
+      aspect-ratio: 9 / 14;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0F172A;
+      transition: transform var(--medio) var(--suave);
+    }
+
+    .recent-card:hover .recent-cover { transform: translateY(-4px); }
+
+    .recent-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transition: opacity var(--rapido) var(--suave);
+    }
+
+    .recent-card:hover .recent-play-overlay { opacity: 1; }
+
+    .play-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--azul);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .recent-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .recent-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--texto);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .recent-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--texto-2);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .step-card {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--azul-suave);
+      color: var(--azul);
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    /* Sem FFmpeg */
+    .ffmpeg-screen {
+      flex: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .ffmpeg-screen.is-visible { display: flex; }
+
+    .ffmpeg-card {
+      max-width: 480px;
+      width: 100%;
+      padding: 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ffmpeg-code {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--linha);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      color: var(--vermelho);
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .quiet-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--texto-2);
+      padding: 2px 24px 12px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--vidro-forte);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--linha);
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.22);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn var(--medio) var(--mola) forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Seletor de estados */
+    .proto-panel {
+      position: fixed;
+      right: 14px;
+      bottom: 10px;
+      z-index: 70;
+      max-width: calc(100vw - 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .proto-toggle {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(15, 23, 42, 0.86);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
+    }
+
+    .proto-drawer {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #F8FAFC;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.45);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: min(640px, calc(100vw - 28px));
+    }
+
+    .proto-panel.is-open .proto-drawer { display: flex; }
+    .proto-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .proto-label { font-size: 11px; color: #94A3B8; margin-right: 4px; font-weight: 600; }
+
+    .proto-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .proto-btn.is-active {
+      background: var(--azul);
+      border-color: #60A5FA;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    @media (max-width: 890px) {
+      .topbar { padding: 0 16px; }
+      .main-wrap { padding: 12px 16px 10px; gap: 12px; }
+      .page-title { font-size: 22px; }
+      .two-col-hero { grid-template-columns: minmax(0, 1.15fr) minmax(276px, 0.95fr); gap: 12px; }
+      .recent-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .recent-cover { width: 46px; }
+    }
+
+    @media (max-width: 760px) {
+      .two-col-hero { grid-template-columns: 1fr; }
+      .recent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-bg, .dropzone-border-rect, .ia-pill[data-ia="pronta"] .ia-dot, .skeleton::after, .progress-fill::after {
+        animation: none !important;
+      }
+      .cascade { opacity: 1; transform: none; animation: none; }
+      *, *::before, *::after { transition-duration: 120ms !important; transition-timing-function: ease !important; }
+    }
+  </style>
+  <script>/* embutido nos Ajustes */
+    if (new URLSearchParams(location.search).has("embutido"))
+      document.documentElement.classList.add("embutido");
+  </script>
+  <style>.embutido .proto-panel, .embutido .toast-stack { display: none !important; }</style>
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" onclick="return false;">
+        <span class="brand-logo-wrap"><img src="data:image/png;base64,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" alt="pup_cortes" /></span>
+        <span class="brand-name">pup_cortes</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Seções do aplicativo">
+        <div class="nav-tab-indicator" id="navIndicator"></div>
+        <button class="nav-tab" role="tab" aria-selected="true" data-tab="cortes">Cortes</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="postagens">Postagens</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="contas">Contas</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="ia-pill" id="iaPill" data-ia="pronta" title="Clique para ver os ajustes da IA">
+          <span class="ia-dot" aria-hidden="true"></span>
+          <span class="ia-spinner" aria-hidden="true"></span>
+          <span id="iaPillText">IA pronta</span>
+        </button>
+        <button class="icon-btn" id="btnAjustes" aria-label="Abrir Ajustes" title="Ajustes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="update-banner" id="updateBanner">
+      <div class="update-banner-inner">
+        <div class="update-banner-bar">
+          <span><strong>Atualização disponível</strong> (versão 2.4.0)</span>
+          <button class="btn-ghost" onclick="showToast('Novidades: cortes de gameplay mais rápidos e novo visual.')">Ver novidades</button>
+          <button class="btn-mini-amber" onclick="showToast('Baixando atualização 2.4.0 em segundo plano…')">Atualizar agora</button>
+          <button class="btn-ghost subtle" onclick="toggleUpdateBanner(false)">Depois</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="ffmpeg-screen" id="ffmpegScreen">
+      <div class="glass-card ffmpeg-card">
+        <div class="error-icon-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+            <path d="M12 9v4"/><path d="M12 17h.01"/>
+          </svg>
+        </div>
+        <h1 class="page-title" style="font-size:22px">Falta instalar uma peça</h1>
+        <p style="margin:0;color:var(--texto-2)">O programa que corta e junta os vídeos não foi encontrado neste computador.</p>
+        <div class="ffmpeg-code">FFmpeg não encontrado em D:\Projetos\Pup Cortes\CortesAutomaticos\ffmpeg.exe</div>
+        <button class="btn-primary" style="max-width:200px" onclick="setVideoState('vazio')">Verificar de novo</button>
+      </div>
+    </section>
+
+    <main class="main-wrap" id="mainContent">
+      <h1 class="page-title cascade cascade-1">Qual vídeo vamos cortar?</h1>
+
+      <!-- Duas colunas: vídeo à esquerda, opções + CTA à direita -->
+      <div class="two-col-hero">
+        <section class="glass-card video-stage cascade cascade-2" id="videoStage" aria-live="polite"></section>
+
+        <aside class="glass-card options-panel cascade cascade-3">
+          <div class="panel-fields">
+            <div class="opt-group">
+              <span class="opt-label">Tipo de vídeo</span>
+              <div class="seg-control" id="segType">
+                <div class="seg-indicator" id="segTypeInd"></div>
+                <button class="seg-btn seg-type-btn" type="button" data-type="fala" aria-pressed="true">
+                  <span class="seg-type-head">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+                    </svg>
+                    Com fala
+                  </span>
+                  <span class="seg-type-sub">Podcast, live. A IA ouve.</span>
+                </button>
+                <button class="seg-btn seg-type-btn" type="button" data-type="gameplay" aria-pressed="false">
+                  <span class="seg-type-head">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/>
+                      <line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/>
+                      <rect width="20" height="12" x="2" y="6" rx="2"/>
+                    </svg>
+                    Gameplay
+                  </span>
+                  <span class="seg-type-sub">Jogo. A IA assiste.</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="gameplay-drawer" id="gameplayDrawer">
+              <div class="gameplay-drawer-inner">
+                <div class="opt-group">
+                  <label class="opt-label" for="inputJogo">Nome do jogo</label>
+                  <input class="text-input" id="inputJogo" type="text" placeholder="Ex.: GTA VI" value="GTA VI" />
+                  <span class="field-hint">Ajuda a IA a escrever os ganchos</span>
+                </div>
+                <div class="vision-warning" id="visionWarning">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <path d="M12 9v4"/><path d="M12 17h.01"/>
+                  </svg>
+                  <span>O modelo atual não enxerga imagens. Troque nos Ajustes.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">Quantos cortes</span>
+              <div class="seg-control" id="segQty">
+                <div class="seg-indicator" id="segQtyInd"></div>
+                <button class="seg-btn seg-qty-btn" type="button" data-qty="3" aria-pressed="false">3</button>
+                <button class="seg-btn seg-qty-btn" type="button" data-qty="5" aria-pressed="true">5</button>
+                <button class="seg-btn seg-qty-btn" type="button" data-qty="8" aria-pressed="false">8</button>
+                <button class="seg-btn seg-qty-btn" type="button" data-qty="10" aria-pressed="false">10</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-box">
+            <button class="btn-primary" id="btnFazerCortes" type="button" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/>
+                <circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>
+              </svg>
+              <span>Fazer cortes</span>
+            </button>
+            <span class="cta-reason" id="ctaReason">Escolha um vídeo primeiro</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Meus cortes / Como funciona -->
+      <section class="bottom-section cascade cascade-4" id="bottomSection"></section>
+    </main>
+
+    <footer class="quiet-footer">
+      Use só vídeos de quem deixou você cortar, e sempre dê o crédito.
+    </footer>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <aside class="proto-panel" id="protoPanel">
+    <button class="proto-toggle" type="button" onclick="document.getElementById('protoPanel').classList.toggle('is-open')">
+      <span>Início (Final) · Estados</span>
+    </button>
+    <div class="proto-drawer">
+      <div class="proto-row">
+        <span class="proto-label">Vídeo:</span>
+        <button class="proto-btn is-active" data-state-btn="vazio" onclick="setVideoState('vazio')">Vazio</button>
+        <button class="proto-btn" data-state-btn="arrastando" onclick="setVideoState('arrastando')">Arrastando</button>
+        <button class="proto-btn" data-state-btn="lendo" onclick="setVideoState('lendo')">Lendo</button>
+        <button class="proto-btn" data-state-btn="escolhido" onclick="setVideoState('escolhido')">Escolhido</button>
+        <button class="proto-btn" data-state-btn="baixando" onclick="setVideoState('baixando')">Baixando</button>
+        <button class="proto-btn" data-state-btn="erro" onclick="setVideoState('erro')">Erro</button>
+        <button class="proto-btn" data-state-btn="sem-ffmpeg" onclick="setVideoState('sem-ffmpeg')">Sem FFmpeg</button>
+      </div>
+      <div class="proto-row">
+        <span class="proto-label">IA:</span>
+        <button class="proto-btn is-active" data-ia-btn="pronta" onclick="setIAState('pronta')">Pronta (visão)</button>
+        <button class="proto-btn" data-ia-btn="ligando" onclick="setIAState('ligando')">Ligando…</button>
+        <button class="proto-btn" data-ia-btn="desligada" onclick="setIAState('desligada')">Desligada</button>
+        <button class="proto-btn" data-ia-btn="sem-visao" onclick="setIAState('sem-visao')">Só fala (sem visão)</button>
+      </div>
+      <div class="proto-row">
+        <span class="proto-label">Outros:</span>
+        <button class="proto-btn is-active" id="btnToggleRecentes" onclick="toggleRecentes()">Meus cortes (com itens)</button>
+        <button class="proto-btn" id="btnToggleUpdate" onclick="toggleUpdateBanner()">Faixa atualização</button>
+      </div>
+    </div>
+  </aside>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="brandDashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2563EB" stop-opacity="0.55" />
+        <stop offset="50%" stop-color="#3B82F6" stop-opacity="0.45" />
+        <stop offset="100%" stop-color="#00D4FF" stop-opacity="0.65" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <script>
+    const api = {
+      async escolherVideo() {
+        await delay(450);
+        return {
+          caminho: "D:\\Videos\\Podcast_Tech_GTA6_Full.mp4",
+          nome: "Análise Completa: Todos os Segredos do Trailer 2 de GTA VI e Mapa Oficial",
+          duracao: "1h 42min",
+          largura: 1920,
+          altura: 1080,
+          bytes: 2.3 * 1024 * 1024 * 1024,
+          jaCortado: true,
+          miniatura: makeVideoThumbSVG("GTA VI · Análise", "#0F172A", "#2563EB", "#00D4FF")
+        };
+      },
+      async infoVideo(caminho) {
+        await delay(420);
+        const nome = (caminho || "Video_selecionado.mp4").split(/[\\/]/).pop().replace(/\.[^.]+$/, "");
+        return {
+          caminho,
+          nome: nome.replace(/[_-]+/g, " "),
+          duracao: "54min",
+          largura: 1920,
+          altura: 1080,
+          bytes: 1.4 * 1024 * 1024 * 1024,
+          jaCortado: false,
+          miniatura: makeVideoThumbSVG("Gameplay 1080p", "#1E1B4B", "#3B82F6", "#06B6D4")
+        };
+      },
+      async baixarVideo(url) { return { ok: true, url }; },
+      async cancelarDownload() { await delay(120); return { cancelado: true }; },
+      async fazerCortes({ video, tipo, qtd, jogo }) {
+        await delay(260);
+        return { iniciado: true, video, tipo, qtd, jogo };
+      },
+      async recentes(limite = 4) {
+        return [
+          { pasta: "cortes/gta6-trailer", nome: "Segredos do Trailer 2 de GTA VI", qtd: 5, quando: "ontem", c1: "#1E3A8A", c2: "#00D4FF" },
+          { pasta: "cortes/podcast-ia", nome: "Podcast IA Local na RX 9060 XT", qtd: 8, quando: "há 3 dias", c1: "#312E81", c2: "#3B82F6" },
+          { pasta: "cortes/setup-2026", nome: "Montando PC Gamer Custo-Benefício", qtd: 5, quando: "há 5 dias", c1: "#0F172A", c2: "#0EA5E9" },
+          { pasta: "cortes/live-coop", nome: "Melhores momentos da live de sexta", qtd: 3, quando: "semana passada", c1: "#1E293B", c2: "#2563EB" }
+        ].slice(0, limite);
+      },
+      async abrirCortes(pasta) { showToast("Abrindo pasta de cortes: " + pasta); },
+      async statusIA() { return { estado: state.ia, modelo: "qwen3.5-9b-vision", temVisao: state.ia !== "sem-visao" }; }
+    };
+
+    const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    const state = {
+      videoState: "vazio",
+      videoData: {
+        caminho: "D:\\Videos\\GTA_VI_Analise.mp4",
+        nome: "Análise Completa: Todos os Segredos do Trailer 2 de GTA VI e Mapa Oficial",
+        duracao: "1h 42min",
+        largura: 1920,
+        altura: 1080,
+        bytes: 2.3 * 1024 * 1024 * 1024,
+        jaCortado: true,
+        miniatura: null
+      },
+      download: { etapa: "Baixando o vídeo", pct: 42, titulo: "GTA VI — Análise quadro a quadro do novo trailer" },
+      tipo: "fala",
+      qtd: 5,
+      ia: "pronta",
+      comRecentes: true,
+      updateBanner: false,
+      downloadTimer: null
+    };
+
+    function makeVideoThumbSVG(label, c1, c2, c3) {
+      return `
+        <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="tg_${label.replace(/\W/g,'')}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="60%" stop-color="${c2}" />
+              <stop offset="100%" stop-color="${c3}" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="180" fill="url(#tg_${label.replace(/\W/g,'')})" />
+          <circle cx="265" cy="40" r="55" fill="rgba(255,255,255,0.12)" />
+          <circle cx="55" cy="150" r="70" fill="rgba(0,212,255,0.16)" />
+          <rect x="18" y="132" width="142" height="28" rx="9" fill="rgba(15,23,42,0.55)" />
+          <text x="30" y="150" fill="#fff" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">${label}</text>
+        </svg>`;
+    }
+
+    function makePortraitCoverSVG(c1, c2, idx) {
+      return `
+        <svg viewBox="0 0 90 140" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pc_${idx}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="100%" stop-color="${c2}" />
+            </linearGradient>
+          </defs>
+          <rect width="90" height="140" fill="url(#pc_${idx})" />
+          <rect x="12" y="92" width="66" height="8" rx="4" fill="rgba(255,255,255,0.88)" />
+          <rect x="20" y="105" width="50" height="8" rx="4" fill="#FFE600" />
+        </svg>`;
+    }
+
+    function formatBytes(bytes) {
+      return (bytes / (1024 * 1024 * 1024)).toFixed(1).replace(".", ",") + " GB";
+    }
+
+    function moveIndicator(containerSelector, activeSelector, indicatorId, instant = false) {
+      const container = document.querySelector(containerSelector);
+      const active = container?.querySelector(activeSelector);
+      const indicator = document.getElementById(indicatorId);
+      if (!container || !active || !indicator) return;
+      if (instant) indicator.style.transition = "none";
+      const left = active.getBoundingClientRect().left - container.getBoundingClientRect().left - 4;
+      indicator.style.width = active.getBoundingClientRect().width + "px";
+      indicator.style.transform = `translateX(${Math.max(0, left)}px)`;
+      if (instant) {
+        void indicator.offsetWidth;
+        indicator.style.transition = "";
+      }
+    }
+
+    function syncAllIndicators(instant = false) {
+      moveIndicator(".nav-tabs", '.nav-tab[aria-selected="true"]', "navIndicator", instant);
+      moveIndicator("#segType", '.seg-btn[aria-pressed="true"]', "segTypeInd", instant);
+      moveIndicator("#segQty", '.seg-btn[aria-pressed="true"]', "segQtyInd", instant);
+    }
+
+    function renderVideoStage() {
+      const stage = document.getElementById("videoStage");
+      const ffmpeg = document.getElementById("ffmpegScreen");
+      const main = document.getElementById("mainContent");
+      stage.classList.remove("is-error");
+
+      if (state.videoState === "sem-ffmpeg") {
+        main.style.display = "none";
+        ffmpeg.classList.add("is-visible");
+        updateCTA();
+        return;
+      }
+
+      main.style.display = "flex";
+      ffmpeg.classList.remove("is-visible");
+
+      if (state.videoState === "vazio" || state.videoState === "arrastando") {
+        const isDrag = state.videoState === "arrastando";
+        stage.innerHTML = `
+          <div class="dropzone ${isDrag ? "is-dragging" : ""}" id="dropzone">
+            <svg class="dropzone-border-svg" preserveAspectRatio="none">
+              <rect class="dropzone-border-rect" x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="16" ry="16" />
+            </svg>
+            <div class="dropzone-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
+              </svg>
+            </div>
+            <p class="dropzone-main-text">
+              ${isDrag ? "<strong>Pode soltar</strong> o vídeo aqui" : "Solte o vídeo aqui ou <strong>clique para procurar</strong>"}
+            </p>
+            <div class="url-bar" onclick="event.stopPropagation()">
+              <input id="urlInput" type="url" placeholder="…ou cole o link (YouTube, Instagram, TikTok…)" />
+              <button class="btn-secondary" type="button" id="btnBaixarUrl">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                Baixar
+              </button>
+            </div>
+            <p class="dropzone-hint">Ctrl+V em qualquer lugar também funciona</p>
+          </div>
+        `;
+        bindDropzoneEvents();
+      } else if (state.videoState === "lendo") {
+        stage.innerHTML = `
+          <div class="video-stack">
+            <div class="thumb-16-9 skeleton"></div>
+            <div class="skeleton" style="height:20px;width:82%"></div>
+            <div class="skeleton" style="height:15px;width:52%"></div>
+          </div>
+        `;
+      } else if (state.videoState === "escolhido") {
+        const v = state.videoData;
+        const thumb = v.miniatura || makeVideoThumbSVG("GTA VI · Análise", "#0F172A", "#2563EB", "#00D4FF");
+        stage.innerHTML = `
+          <div class="video-stack">
+            <div class="thumb-16-9 landing">${thumb}</div>
+            <h2 class="video-title">${v.nome}</h2>
+            <div class="video-meta-row">
+              <p class="video-meta">${v.duracao} · ${v.largura}×${v.altura} · ${formatBytes(v.bytes)}</p>
+              <div class="video-actions">
+                <button class="btn-ghost" type="button" onclick="escolherViaDialogo()">Trocar vídeo</button>
+                ${v.jaCortado ? `<button class="btn-ghost subtle" type="button" onclick="api.abrirCortes('cortes/gta6-trailer')">Ver os cortes</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.videoState === "baixando") {
+        const d = state.download;
+        stage.innerHTML = `
+          <div class="video-stack">
+            <div class="thumb-16-9 skeleton"></div>
+            <h2 class="video-title">${d.titulo}</h2>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${d.pct}%"></div>
+            </div>
+            <div class="download-status-row">
+              <span>${d.etapa}: <strong>${d.pct}%</strong></span>
+              <button class="btn-ghost subtle" type="button" onclick="cancelarDownloadSimulado()">Cancelar</button>
+            </div>
+          </div>
+        `;
+      } else if (state.videoState === "erro") {
+        stage.classList.add("is-error");
+        stage.innerHTML = `
+          <div class="error-center">
+            <div class="error-icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+              </svg>
+            </div>
+            <h2 class="video-title">Não deu para baixar esse vídeo</h2>
+            <p class="video-meta">Esse vídeo é privado ou foi removido.</p>
+            <div class="video-actions">
+              <button class="btn-secondary" type="button" onclick="iniciarDownloadSimulado('https://youtube.com/watch?v=exemplo')">Tentar de novo</button>
+              <button class="btn-ghost subtle" type="button" onclick="setVideoState('vazio')">Escolher outro</button>
+            </div>
+          </div>
+        `;
+      }
+      updateCTA();
+    }
+
+    function bindDropzoneEvents() {
+      const dz = document.getElementById("dropzone");
+      const btnBaixar = document.getElementById("btnBaixarUrl");
+      const urlInput = document.getElementById("urlInput");
+      if (!dz) return;
+
+      dz.addEventListener("click", () => escolherViaDialogo());
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("is-dragging"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("is-dragging"));
+      dz.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        setVideoState("lendo");
+        const fileName = e.dataTransfer?.files?.[0]?.name || "Gameplay_GTA_VI_4K.mp4";
+        state.videoData = await api.infoVideo(fileName);
+        setVideoState("escolhido");
+      });
+
+      btnBaixar?.addEventListener("click", () => {
+        const val = urlInput?.value.trim() || "https://youtube.com/watch?v=gta6-trailer";
+        if (!urlInput.value.trim()) {
+          urlInput.value = val;
+          showToast("Link da área de transferência colado automaticamente.");
+        }
+        iniciarDownloadSimulado(val);
+      });
+    }
+
+    async function escolherViaDialogo() {
+      setVideoState("lendo");
+      const info = await api.escolherVideo();
+      if (info) {
+        state.videoData = info;
+        setVideoState("escolhido");
+      } else {
+        setVideoState("vazio");
+      }
+    }
+
+    async function iniciarDownloadSimulado(url) {
+      clearInterval(state.downloadTimer);
+      state.download = { etapa: "Baixando o vídeo", pct: 42, titulo: "GTA VI — Análise quadro a quadro do novo trailer" };
+      await api.baixarVideo(url);
+      setVideoState("baixando");
+      state.downloadTimer = setInterval(() => {
+        if (state.videoState !== "baixando") { clearInterval(state.downloadTimer); return; }
+        if (state.download.etapa === "Baixando o vídeo" && state.download.pct < 92) {
+          state.download.pct += 16;
+        } else if (state.download.etapa === "Baixando o vídeo") {
+          state.download.etapa = "Baixando o som";
+          state.download.pct = 80;
+        } else if (state.download.etapa === "Baixando o som") {
+          state.download.etapa = "Juntando vídeo e som…";
+          state.download.pct = 96;
+        } else {
+          clearInterval(state.downloadTimer);
+          setVideoState("escolhido");
+          showToast("Vídeo baixado e pronto para cortar!");
+          return;
+        }
+        renderVideoStage();
+      }, 900);
+    }
+
+    async function cancelarDownloadSimulado() {
+      clearInterval(state.downloadTimer);
+      await api.cancelarDownload();
+      setVideoState("vazio");
+      showToast("Download cancelado.");
+    }
+
+    function updateCTA() {
+      const btn = document.getElementById("btnFazerCortes");
+      const reason = document.getElementById("ctaReason");
+      const wasDisabled = btn.disabled;
+      const canCut = state.videoState === "escolhido";
+
+      btn.disabled = !canCut;
+      if (canCut) {
+        reason.textContent = "";
+        if (wasDisabled) {
+          btn.classList.remove("shine");
+          void btn.offsetWidth;
+          btn.classList.add("shine");
+        }
+      } else if (state.videoState === "baixando") {
+        reason.textContent = "Esperando o download terminar";
+      } else {
+        reason.textContent = "Escolha um vídeo primeiro";
+      }
+    }
+
+    async function renderBottomSection() {
+      const el = document.getElementById("bottomSection");
+      if (state.comRecentes) {
+        const items = await api.recentes(4);
+        el.innerHTML = `
+          <h2 class="section-title">Meus cortes</h2>
+          <div class="recent-grid">
+            ${items.map((item, i) => `
+              <button class="recent-card" type="button" onclick="api.abrirCortes('${item.pasta}')">
+                <div class="recent-cover">
+                  ${makePortraitCoverSVG(item.c1, item.c2, i)}
+                  <div class="recent-play-overlay">
+                    <span class="play-circle">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </span>
+                  </div>
+                </div>
+                <div class="recent-meta">
+                  <p class="recent-name">${item.nome}</p>
+                  <p class="recent-sub">${item.qtd} cortes · ${item.quando}</p>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        el.innerHTML = `
+          <h2 class="section-title">Como funciona</h2>
+          <div class="steps-grid">
+            <div class="glass-card step-card">
+              <span class="step-num">1</span>
+              <p class="step-text">Escolha o vídeo ou cole o link</p>
+            </div>
+            <div class="glass-card step-card">
+              <span class="step-num">2</span>
+              <p class="step-text">A IA acha os melhores momentos</p>
+            </div>
+            <div class="glass-card step-card">
+              <span class="step-num">3</span>
+              <p class="step-text">Os cortes saem em pé, com legenda e capa</p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function setVideoState(next) {
+      if (next !== "baixando") clearInterval(state.downloadTimer);
+      state.videoState = next;
+      document.querySelectorAll("[data-state-btn]").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.stateBtn === next);
+      });
+      renderVideoStage();
+    }
+
+    function setIAState(next) {
+      state.ia = next;
+      const pill = document.getElementById("iaPill");
+      const text = document.getElementById("iaPillText");
+      pill.dataset.ia = next;
+      const labels = {
+        "pronta": "IA pronta",
+        "ligando": "Ligando IA…",
+        "desligada": "IA desligada",
+        "sem-visao": "IA sem visão"
+      };
+      text.textContent = labels[next] || "IA pronta";
+      document.querySelectorAll("[data-ia-btn]").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.iaBtn === next);
+      });
+      syncVisionWarning();
+    }
+
+    function syncVisionWarning() {
+      document.getElementById("visionWarning").classList.toggle("is-visible", state.tipo === "gameplay" && state.ia === "sem-visao");
+    }
+
+    function toggleRecentes() {
+      state.comRecentes = !state.comRecentes;
+      const btn = document.getElementById("btnToggleRecentes");
+      btn.classList.toggle("is-active", state.comRecentes);
+      btn.textContent = state.comRecentes ? "Meus cortes (com itens)" : "Primeira vez (3 passos)";
+      renderBottomSection();
+    }
+
+    function toggleUpdateBanner(force) {
+      state.updateBanner = typeof force === "boolean" ? force : !state.updateBanner;
+      document.getElementById("updateBanner").classList.toggle("is-visible", state.updateBanner);
+      document.getElementById("btnToggleUpdate").classList.toggle("is-active", state.updateBanner);
+    }
+
+    function showToast(msg) {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<span style="width:8px;height:8px;border-radius:99px;background:var(--azul);flex-shrink:0"></span><span>${msg}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        el.style.transition = "opacity 180ms ease, transform 180ms ease";
+        setTimeout(() => el.remove(), 200);
+      }, 3800);
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach((t) => t.setAttribute("aria-selected", "false"));
+        tab.setAttribute("aria-selected", "true");
+        syncAllIndicators();
+        if (tab.dataset.tab !== "cortes") showToast(`Aba "${tab.textContent}" faz parte da versão da loja.`);
+      });
+    });
+
+    document.querySelectorAll("#segType .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.tipo = btn.dataset.type;
+        document.querySelectorAll("#segType .seg-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        document.getElementById("gameplayDrawer").classList.toggle("is-open", state.tipo === "gameplay");
+        syncVisionWarning();
+        syncAllIndicators();
+      });
+    });
+
+    document.querySelectorAll("#segQty .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.qtd = Number(btn.dataset.qty);
+        document.querySelectorAll("#segQty .seg-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        syncAllIndicators();
+      });
+    });
+
+    document.getElementById("btnFazerCortes").addEventListener("click", async () => {
+      const jogo = document.getElementById("inputJogo").value.trim();
+      await api.fazerCortes({ video: state.videoData.caminho, tipo: state.tipo, qtd: state.qtd, jogo });
+      showToast(`Iniciando ${state.qtd} cortes (${state.tipo === "gameplay" ? "Gameplay" : "Com fala"})…`);
+    });
+
+    document.getElementById("iaPill").addEventListener("click", () => showToast("Abriria Ajustes na seção Inteligência artificial."));
+    document.getElementById("btnAjustes").addEventListener("click", () => showToast("Abriria o painel de Ajustes."));
+
+    window.addEventListener("paste", (e) => {
+      const text = e.clipboardData?.getData("text")?.trim();
+      if (text && /^https?:\/\//i.test(text)) {
+        const input = document.getElementById("urlInput");
+        if (input) {
+          input.value = text;
+          input.focus();
+          showToast("Link colado! Clique em Baixar para continuar.");
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => syncAllIndicators(true));
+    window.addEventListener("load", () => syncAllIndicators(true));
+    document.fonts?.ready?.then(() => syncAllIndicators(true));
+    const ro = new ResizeObserver(() => syncAllIndicators(true));
+    document.querySelectorAll(".nav-tabs, .seg-control").forEach((el) => ro.observe(el));
+    setTimeout(() => syncAllIndicators(true), 120);
+
+    renderVideoStage();
+    renderBottomSection();
+    syncAllIndicators(true);
+    requestAnimationFrame(() => syncAllIndicators(true));
+  </script>
+</body>
+</html>

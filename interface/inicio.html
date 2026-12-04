@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<!-- Tela de verdade do pup_cortes (janela nova, ver app_web.py).
+     O visual veio de design/telas/*/prototipos/final.html. -->
+
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pup_cortes</title>
+  <style>
+    :root {
+      --fundo: #F5F8FD;
+      --fundo-aurora:
+        radial-gradient(1200px 600px at 10% -10%, #DCEBFF 0%, transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, #D6F7FF 0%, transparent 55%),
+        radial-gradient(800px 600px at 50% 120%, #EEE9FF 0%, transparent 60%);
+      --vidro: rgba(255, 255, 255, 0.68);
+      --vidro-forte: rgba(255, 255, 255, 0.86);
+      --vidro-borda: rgba(255, 255, 255, 0.9);
+      --linha: rgba(15, 23, 42, 0.08);
+
+      --texto: #0F172A;
+      --texto-2: #475569;
+      --texto-3: #94A3B8;
+
+      --azul: #2563EB;
+      --azul-forte: #1D4ED8;
+      --ciano: #00D4FF;
+      --marinho: #0F172A;
+      --degrade-marca: linear-gradient(135deg, #2563EB 0%, #3B82F6 45%, #00D4FF 100%);
+      --azul-suave: #EAF1FF;
+
+      --verde: #16A34A;
+      --verde-suave: #E8F8EE;
+      --ambar: #D97706;
+      --ambar-suave: #FFF5E1;
+      --vermelho: #DC2626;
+      --vermelho-suave: #FDECEC;
+
+      --rapido: 140ms;
+      --medio: 240ms;
+      --lento: 420ms;
+      --suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --fonte-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --fonte-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--fonte-texto);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--texto);
+      background-color: var(--fundo);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora-bg {
+      position: fixed;
+      inset: -8%;
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--fundo-aurora);
+      animation: auroraFloat 40s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes auroraFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(-1.5%, 1.2%, 0) scale(1.03); }
+      100% { transform: translate3d(1.5%, -1%, 0) scale(1.01); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra do topo */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px) saturate(1.5);
+      border-bottom: 1px solid var(--linha);
+      box-shadow: 0 1px 0 var(--vidro-borda) inset, 0 4px 18px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--texto);
+    }
+
+    .brand-logo-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      padding: 2px;
+      background: var(--degrade-marca);
+      box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      display: block;
+      object-fit: cover;
+      background: #0F172A;
+    }
+
+    .brand-name {
+      font-family: var(--fonte-titulo);
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.045);
+      border: 1px solid var(--linha);
+    }
+
+    .nav-tab-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      transition: transform var(--medio) var(--mola), width var(--medio) var(--suave);
+      z-index: 0;
+    }
+
+    .nav-tab {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--texto-2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color var(--rapido) var(--suave);
+      white-space: nowrap;
+    }
+
+    .nav-tab[aria-selected="true"] {
+      color: var(--texto);
+      font-weight: 600;
+    }
+
+    .ia-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--vidro-forte);
+      border: 1px solid var(--linha);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--texto);
+      cursor: pointer;
+      transition: transform var(--rapido) var(--suave), box-shadow var(--rapido) var(--suave), background var(--rapido) var(--suave);
+      white-space: nowrap;
+    }
+
+    .ia-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.2);
+      background: #FFFFFF;
+    }
+
+    .ia-pill:active { transform: scale(0.97); }
+
+    .ia-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--texto-3);
+      flex-shrink: 0;
+    }
+
+    .ia-pill[data-ia="pronta"] .ia-dot {
+      background: var(--verde);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+      animation: iaPulse 2s ease-in-out infinite;
+    }
+
+    .ia-pill[data-ia="sem-visao"] .ia-dot {
+      background: var(--ambar);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+    }
+
+    .ia-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(37, 99, 235, 0.22);
+      border-top-color: var(--azul);
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    .ia-pill[data-ia="ligando"] .ia-dot { display: none; }
+    .ia-pill[data-ia="ligando"] .ia-spinner { display: inline-block; }
+
+    @keyframes iaPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: var(--vidro-forte);
+      color: var(--texto-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform var(--rapido) var(--suave), color var(--rapido) var(--suave), background var(--rapido) var(--suave);
+    }
+
+    .icon-btn:hover {
+      color: var(--texto);
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* Faixa de atualização */
+    .update-banner {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--medio) var(--suave), opacity var(--medio) var(--suave);
+    }
+
+    .update-banner.is-visible {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .update-banner-inner { overflow: hidden; }
+
+    .update-banner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 24px;
+      background: rgba(255, 245, 225, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(217, 119, 6, 0.18);
+      font-size: 13px;
+      color: #78350F;
+    }
+
+    .btn-mini-amber {
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      background: #FFFFFF;
+      color: #92400E;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      border: 0;
+      background: transparent;
+      color: var(--azul);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background var(--rapido) var(--suave), transform var(--rapido) var(--suave);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover { background: var(--azul-suave); }
+    .btn-ghost:active { transform: scale(0.97); }
+    .btn-ghost.subtle { color: var(--texto-2); font-weight: 500; }
+    .btn-ghost.subtle:hover { background: rgba(15, 23, 42, 0.06); color: var(--texto); }
+
+    /* Conteúdo principal */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 968px;
+      margin: 0 auto;
+      padding: 18px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cascade {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: cascadeIn var(--lento) var(--suave) forwards;
+    }
+    .cascade-1 { animation-delay: 0ms; }
+    .cascade-2 { animation-delay: 40ms; }
+    .cascade-3 { animation-delay: 80ms; }
+    .cascade-4 { animation-delay: 120ms; }
+
+    @keyframes cascadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--fonte-titulo);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .glass-card {
+      background: var(--vidro);
+      backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid var(--linha);
+      box-shadow:
+        0 1px 0 var(--vidro-borda) inset,
+        0 8px 24px -12px rgba(15, 23, 42, 0.12),
+        0 2px 6px -2px rgba(15, 23, 42, 0.05);
+      border-radius: 20px;
+    }
+
+    /* === VARIAÇÃO B: GRADE EM DUAS COLUNAS === */
+    .two-col-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* Coluna esquerda: vídeo */
+    .video-stage {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 292px;
+    }
+
+    .video-stage.is-error {
+      border-color: rgba(220, 38, 38, 0.28);
+      background: rgba(253, 236, 236, 0.68);
+    }
+
+    .dropzone {
+      position: relative;
+      flex: 1;
+      min-height: 256px;
+      border-radius: 16px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.56);
+      cursor: pointer;
+      transition: background var(--medio) var(--suave);
+      overflow: hidden;
+    }
+
+    .dropzone-border-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .dropzone-border-rect {
+      fill: none;
+      stroke: url(#brandDashGrad);
+      stroke-width: 1.75;
+      stroke-dasharray: 7 7;
+      animation: dashDrift 12s linear infinite;
+    }
+
+    @keyframes dashDrift { to { stroke-dashoffset: -56; } }
+
+    .dropzone:hover { background: rgba(255, 255, 255, 0.8); }
+    .dropzone.is-dragging { background: rgba(234, 241, 255, 0.88); }
+    .dropzone.is-dragging .dropzone-border-rect {
+      stroke-dasharray: none;
+      stroke-width: 2.25;
+      animation: none;
+    }
+
+    .dropzone-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--azul-suave);
+      color: var(--azul);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--medio) var(--mola);
+    }
+
+    .dropzone:hover .dropzone-icon { transform: translateY(-2px); }
+    .dropzone.is-dragging .dropzone-icon { transform: translateY(-6px) scale(1.06); }
+
+    .dropzone-main-text {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--texto);
+    }
+
+    .dropzone-main-text strong { color: var(--azul); font-weight: 600; }
+
+    .url-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 4px 4px 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--linha);
+      border-radius: 12px;
+      transition: border-color var(--rapido) var(--suave), box-shadow var(--rapido) var(--suave);
+    }
+
+    .url-bar:focus-within {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    .url-bar input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--texto);
+      height: 36px;
+      outline: none;
+    }
+
+    .url-bar input::placeholder { color: var(--texto-3); }
+
+    .btn-secondary {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--linha);
+      background: var(--vidro-forte);
+      color: var(--texto);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--rapido) var(--suave), transform var(--rapido) var(--suave);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { background: #FFFFFF; }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .dropzone-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--texto-2);
+    }
+
+    /* Cartão interno de vídeo na coluna esquerda */
+    .video-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .thumb-16-9 {
+      width: 100%;
+      max-height: 170px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #E2E8F0;
+      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25);
+    }
+
+    .thumb-16-9.landing {
+      animation: thumbLand var(--medio) var(--mola) forwards;
+    }
+
+    @keyframes thumbLand {
+      from { opacity: 0; transform: scale(0.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .video-title {
+      margin: 0;
+      font-family: var(--fonte-titulo);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .video-meta {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--texto-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .video-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.08);
+      border-radius: 10px;
+    }
+
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    @keyframes shimmer { to { transform: translateX(100%); } }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--degrade-marca);
+      transition: width var(--medio) var(--suave);
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+      animation: shimmer 1.3s linear infinite;
+    }
+
+    .download-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--texto-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .error-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 18px 12px;
+    }
+
+    .error-icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--vermelho-suave);
+      color: var(--vermelho);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Coluna direita: painel de configurações e ação */
+    .options-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .panel-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .opt-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .opt-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--texto-2);
+    }
+
+    .seg-control {
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--linha);
+      width: 100%;
+    }
+
+    .seg-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 10px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.14), 0 1px 0 rgba(255, 255, 255, 0.95) inset;
+      transition: transform var(--medio) var(--mola), width var(--medio) var(--suave);
+      z-index: 0;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      color: var(--texto-2);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color var(--rapido) var(--suave);
+    }
+
+    .seg-btn[aria-pressed="true"] { color: var(--texto); }
+
+    .seg-type-btn {
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .seg-type-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .seg-type-sub {
+      font-size: 11px;
+      color: var(--texto-2);
+      line-height: 1.25;
+    }
+
+    .seg-qty-btn {
+      padding: 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .gameplay-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--medio) var(--suave), opacity var(--medio) var(--suave);
+    }
+
+    .gameplay-drawer.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .gameplay-drawer-inner {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: rgba(255, 255, 255, 0.85);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--texto);
+      outline: none;
+      transition: border-color var(--rapido) var(--suave), box-shadow var(--rapido) var(--suave);
+    }
+
+    .text-input:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--texto-2);
+    }
+
+    .vision-warning {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--ambar-suave);
+      border: 1px solid rgba(217, 119, 6, 0.22);
+      color: #92400E;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .vision-warning.is-visible { display: flex; }
+
+    .cta-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--linha);
+    }
+
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--degrade-marca);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 10px 22px -8px rgba(37, 99, 235, 0.55);
+      transition: transform var(--rapido) var(--suave), filter var(--rapido) var(--suave);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) { transform: scale(0.97); }
+
+    .btn-primary:disabled {
+      background: rgba(15, 23, 42, 0.12);
+      color: rgba(15, 23, 42, 0.42);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.shine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+      transform: skewX(-20deg);
+      animation: btnShine 700ms var(--suave) forwards;
+    }
+
+    @keyframes btnShine { to { left: 130%; } }
+
+    .cta-reason {
+      font-size: 12px;
+      color: var(--texto-2);
+      min-height: 18px;
+      text-align: center;
+    }
+
+    /* Meus cortes / Como funciona */
+    .bottom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--fonte-titulo);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .recent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .recent-card {
+      padding: 10px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      border: 1px solid var(--linha);
+      background: var(--vidro);
+      backdrop-filter: blur(18px);
+      transition: transform var(--medio) var(--suave), box-shadow var(--medio) var(--suave), background var(--rapido) var(--suave);
+    }
+
+    .recent-card:hover {
+      transform: translateY(-2px);
+      background: var(--vidro-forte);
+      box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    .recent-cover {
+      position: relative;
+      width: 58px;
+      aspect-ratio: 9 / 14;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0F172A;
+      transition: transform var(--medio) var(--suave);
+    }
+
+    .recent-card:hover .recent-cover { transform: translateY(-4px); }
+
+    .recent-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transition: opacity var(--rapido) var(--suave);
+    }
+
+    .recent-card:hover .recent-play-overlay { opacity: 1; }
+
+    .play-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--azul);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .recent-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .recent-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--texto);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .recent-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--texto-2);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .step-card {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--azul-suave);
+      color: var(--azul);
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    /* Sem FFmpeg */
+    .ffmpeg-screen {
+      flex: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .ffmpeg-screen.is-visible { display: flex; }
+
+    .ffmpeg-card {
+      max-width: 480px;
+      width: 100%;
+      padding: 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ffmpeg-code {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--linha);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      color: var(--vermelho);
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .quiet-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--texto-2);
+      padding: 2px 24px 12px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--vidro-forte);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--linha);
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.22);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn var(--medio) var(--mola) forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Seletor de estados */
+    .proto-panel {
+      position: fixed;
+      right: 14px;
+      bottom: 10px;
+      z-index: 70;
+      max-width: calc(100vw - 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .proto-toggle {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(15, 23, 42, 0.86);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
+    }
+
+    .proto-drawer {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #F8FAFC;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.45);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: min(640px, calc(100vw - 28px));
+    }
+
+    .proto-panel.is-open .proto-drawer { display: flex; }
+    .proto-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .proto-label { font-size: 11px; color: #94A3B8; margin-right: 4px; font-weight: 600; }
+
+    .proto-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .proto-btn.is-active {
+      background: var(--azul);
+      border-color: #60A5FA;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    @media (max-width: 890px) {
+      .topbar { padding: 0 16px; }
+      .main-wrap { padding: 12px 16px 10px; gap: 12px; }
+      .page-title { font-size: 22px; }
+      .two-col-hero { grid-template-columns: minmax(0, 1.15fr) minmax(276px, 0.95fr); gap: 12px; }
+      .recent-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .recent-cover { width: 46px; }
+    }
+
+    @media (max-width: 760px) {
+      .two-col-hero { grid-template-columns: 1fr; }
+      .recent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-bg, .dropzone-border-rect, .ia-pill[data-ia="pronta"] .ia-dot, .skeleton::after, .progress-fill::after {
+        animation: none !important;
+      }
+      .cascade { opacity: 1; transform: none; animation: none; }
+      *, *::before, *::after { transition-duration: 120ms !important; transition-timing-function: ease !important; }
+    }
+  </style>
+  <script>/* erros da tela vao para o log do app (logspp_erros.log) */
+  window.__erros = [];
+  (function () {
+    const mandar = (t) => { window.__erros.push(t); try { (window.pywebview || window.parent.pywebview).api.erro_tela(t); } catch (_) {} };
+    window.addEventListener("error", (e) => mandar(`${e.message} (linha ${e.lineno})`));
+    window.addEventListener("unhandledrejection", (e) => mandar("promise: " + (e.reason && (e.reason.message || e.reason))));
+  })();
+  </script>
+  <style>
+    /* ===== Acrescimos da janela de verdade (alem do prototipo) ===== */
+    [hidden] { display: none !important; }
+    .view { animation: viewIn var(--lento) var(--suave) both; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .app-shell { transition: filter var(--medio) var(--suave), transform var(--medio) var(--suave); }
+    body.ajustes-aberto .app-shell { filter: blur(3px) saturate(0.95); transform: scale(0.995); }
+    .ajustes-overlay { position: fixed; inset: 0; z-index: 40; display: none; }
+    .ajustes-overlay.is-open { display: block; }
+    .ajustes-overlay iframe { width: 100%; height: 100%; border: 0; background: transparent; display: block; }
+    .page-sub { margin: -8px 0 0; color: var(--texto-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ia-pill[data-ia="desligada"] .ia-dot { background: var(--texto-3); }
+    .ia-pill[data-ia="sem-modelo"] .ia-dot { background: var(--ambar); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16); }
+    .thumb-16-9 img, .recent-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-vazia { width: 100%; height: 100%; background: linear-gradient(135deg, #0F172A, #1E3A8A 60%, #0EA5E9); }
+    .no-audio { color: var(--vermelho); font-weight: 600; }
+    .btn-danger { color: var(--vermelho) !important; }
+    .btn-danger:hover { background: var(--vermelho-suave) !important; }
+    .toast.is-erro span:first-child { background: var(--vermelho) !important; }
+    .toast.is-ok span:first-child { background: var(--verde) !important; }
+
+    /* ----- Trabalhando ----- */
+    .work-card { padding: 22px; display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 24px; align-items: center; }
+    .work-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #0F172A, #1E3A8A); box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.45); }
+    .work-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .work-thumb .scan { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(0, 212, 255, 0.28) 50%, transparent 70%); animation: scan 2.8s ease-in-out infinite; }
+    @keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    .stepper { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .step { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto-3); font-weight: 600; white-space: nowrap; transition: color var(--medio) var(--suave); }
+    .step-dot { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: rgba(15, 23, 42, 0.06); color: var(--texto-2); transition: background var(--medio) var(--suave), transform var(--medio) var(--mola); }
+    .step.is-active { color: var(--texto); }
+    .step.is-active .step-dot { background: var(--degrade-marca); color: #FFF; transform: scale(1.06); animation: stepPulse 1.8s ease-in-out infinite; }
+    .step.is-done { color: var(--verde); }
+    .step.is-done .step-dot { background: var(--verde-suave); color: var(--verde); }
+    .step-line { flex: 1; height: 2px; min-width: 16px; background: rgba(15, 23, 42, 0.08); border-radius: 2px; overflow: hidden; position: relative; }
+    .step-line.is-done::after { content: ""; position: absolute; inset: 0; background: var(--degrade-marca); transform-origin: left; animation: lineFill var(--lento) var(--suave) both; }
+    @keyframes lineFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes stepPulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16); } 50% { box-shadow: 0 0 0 9px rgba(37, 99, 235, 0.05); } }
+    .work-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .work-pct { font-family: var(--fonte-titulo); font-size: 42px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; background: var(--degrade-marca); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+    .work-time { font-size: 12.5px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+    .progress-track.lg { height: 12px; }
+    .work-frase { margin: 16px 0 4px; font-size: 15px; font-weight: 600; min-height: 22px; transition: opacity var(--medio) var(--suave), transform var(--medio) var(--suave); }
+    .work-frase.is-trocando { opacity: 0; transform: translateY(4px); }
+    .work-info { margin: 0; font-size: 12.5px; color: var(--texto-2); min-height: 18px; }
+    .work-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .work-hint { font-size: 12.5px; color: var(--texto-2); display: flex; align-items: center; gap: 8px; }
+
+    /* ----- Pronto ----- */
+    .pronto-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .pronto-head > div:first-child { min-width: 0; flex: 1; }
+    .pronto-actions { flex-shrink: 0; }
+    .pronto-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pronto-actions .btn-primary { width: auto; padding: 0 18px; height: 40px; }
+    .celebra { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--verde-suave); color: var(--verde); margin-right: 10px; vertical-align: -6px; animation: pop var(--lento) var(--mola) both; }
+    @keyframes pop { from { transform: scale(0.3) rotate(-20deg); opacity: 0; } }
+    .cuts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; padding-bottom: 8px; }
+    .cut-card { padding: 10px; display: flex; flex-direction: column; gap: 8px; border-radius: 18px; opacity: 0; transform: translateY(8px); animation: cascadeIn var(--lento) var(--suave) forwards; transition: transform var(--medio) var(--suave), box-shadow var(--medio) var(--suave); }
+    .cut-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -16px rgba(15, 23, 42, 0.3); }
+    .cut-cover { position: relative; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: #0F172A; cursor: pointer; border: 0; padding: 0; display: block; width: 100%; }
+    .cut-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--lento) var(--suave); }
+    .cut-cover:hover img { transform: scale(1.04); }
+    .cut-cover:hover .recent-play-overlay { opacity: 1; }
+    .cut-cover .play-circle { width: 42px; height: 42px; }
+    .cut-title { font-size: 13px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+    .cut-nota { font-size: 11.5px; font-weight: 600; color: var(--azul); background: var(--azul-suave); padding: 2px 8px; border-radius: 999px; align-self: flex-start; }
+    .cut-actions { display: flex; gap: 6px; margin-top: auto; }
+    .cut-actions .btn-secondary { flex: 1; justify-content: center; height: 32px; font-size: 12.5px; padding: 0 8px; }
+    .cut-card .btn-ghost { justify-content: center; font-size: 12.5px; }
+    .vazio-msg { color: var(--texto-2); font-size: 14px; padding: 30px 0; text-align: center; }
+
+    /* ----- Erro ----- */
+    .erro-card { width: 100%; max-width: 640px; margin: 18px auto 0; padding: 28px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+    .erro-card h1 { margin: 4px 0 0; font-family: var(--fonte-titulo); font-size: 22px; font-weight: 600; }
+    .erro-texto { white-space: pre-wrap; margin: 0; color: var(--texto-2); font-size: 14px; line-height: 1.55; max-height: 320px; overflow: auto; width: 100%; }
+    .erro-botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .erro-botoes .btn-primary { width: auto; padding: 0 20px; height: 40px; }
+
+    /* ----- Janelinha de confirmacao ----- */
+    .modal-fundo { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.32); backdrop-filter: blur(4px); display: grid; place-items: center; animation: fadeIn var(--medio) var(--suave); }
+    .modal { width: min(460px, calc(100vw - 48px)); padding: 22px 22px 18px; border-radius: 20px; background: rgba(255, 255, 255, 0.94); border: 1px solid var(--linha); box-shadow: 0 30px 60px -20px rgba(15, 23, 42, 0.4); animation: modalIn var(--medio) var(--mola); }
+    .modal h3 { margin: 0 0 8px; font-family: var(--fonte-titulo); font-size: 18px; font-weight: 600; }
+    .modal p { margin: 0; color: var(--texto-2); font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+    .modal ul { margin: 8px 0 0; padding-left: 18px; color: var(--texto-2); font-size: 14px; line-height: 1.6; }
+    .modal-botoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .modal-botoes .btn-primary { width: auto; padding: 0 18px; height: 38px; font-size: 13.5px; }
+    .modal-botoes .btn-primary.perigo { background: linear-gradient(135deg, #DC2626, #EF4444); box-shadow: 0 10px 22px -8px rgba(220, 38, 38, 0.5); }
+    .modal button:focus { outline: none; }
+    .modal button:focus-visible { outline: 2px solid rgba(37, 99, 235, 0.55); outline-offset: 2px; }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+
+    @media (max-width: 890px) { .work-card { grid-template-columns: 1fr; } .work-thumb { max-width: 360px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .view, .cut-card, .modal, .modal-fundo, .celebra { animation: none !important; opacity: 1 !important; transform: none !important; }
+      .work-thumb .scan, .step.is-active .step-dot { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" onclick="irInicio(); return false;">
+        <span class="brand-logo-wrap"><img src="data:image/png;base64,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" alt="" /></span>
+        <span class="brand-name">pup_cortes</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Seções do aplicativo" id="navTabs" hidden>
+        <div class="nav-tab-indicator" id="navIndicator"></div>
+        <button class="nav-tab" role="tab" aria-selected="true" data-tab="cortes">Cortes</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="postagens">Postagens</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="contas">Contas</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="ia-pill" id="iaPill" data-ia="desligada" title="Inteligência artificial: clique para ver os ajustes">
+          <span class="ia-dot" aria-hidden="true"></span>
+          <span class="ia-spinner" aria-hidden="true"></span>
+          <span id="iaPillText">IA…</span>
+        </button>
+        <button class="icon-btn" id="btnAjustes" aria-label="Abrir Ajustes" title="Ajustes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="update-banner" id="updateBanner">
+      <div class="update-banner-inner">
+        <div class="update-banner-bar">
+          <span id="updateText"><strong>Atualização disponível</strong></span>
+          <button class="btn-ghost" id="btnNovidades" onclick="verNovidades()">Ver novidades</button>
+          <button class="btn-mini-amber" id="btnAtualizar" onclick="atualizarAgora()">Atualizar agora</button>
+          <button class="btn-ghost subtle" onclick="mostrarFaixa(false)">Depois</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Falta o FFmpeg -->
+    <section class="ffmpeg-screen" id="ffmpegScreen">
+      <div class="glass-card ffmpeg-card">
+        <div class="error-icon-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+          </svg>
+        </div>
+        <h1 class="page-title" style="font-size:22px">Falta instalar uma peça</h1>
+        <p style="margin:0;color:var(--texto-2)">O programa que corta e junta os vídeos não foi encontrado neste computador.</p>
+        <div class="ffmpeg-code" id="ffmpegTexto"></div>
+        <p style="margin:0;color:var(--texto-2);font-size:13px">Instale o pup_cortes de novo (o instalador coloca essa peça) e abra o app outra vez.</p>
+      </div>
+    </section>
+
+    <!-- ============ INICIO ============ -->
+    <main class="main-wrap view" id="viewInicio">
+      <h1 class="page-title cascade cascade-1">Qual vídeo vamos cortar?</h1>
+
+      <div class="two-col-hero">
+        <section class="glass-card video-stage cascade cascade-2" id="videoStage" aria-live="polite"></section>
+
+        <aside class="glass-card options-panel cascade cascade-3">
+          <div class="panel-fields">
+            <div class="opt-group">
+              <span class="opt-label">Tipo de vídeo</span>
+              <div class="seg-control" id="segType">
+                <div class="seg-indicator" id="segTypeInd"></div>
+                <button class="seg-btn seg-type-btn" type="button" data-type="fala" aria-pressed="true">
+                  <span class="seg-type-head">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+                    </svg>
+                    Com fala
+                  </span>
+                  <span class="seg-type-sub">Podcast, live. A IA ouve.</span>
+                </button>
+                <button class="seg-btn seg-type-btn" type="button" data-type="gameplay" aria-pressed="false">
+                  <span class="seg-type-head">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>
+                    </svg>
+                    Gameplay
+                  </span>
+                  <span class="seg-type-sub">Jogo. A IA assiste.</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="gameplay-drawer" id="gameplayDrawer">
+              <div class="gameplay-drawer-inner">
+                <div class="opt-group">
+                  <label class="opt-label" for="inputJogo">Nome do jogo</label>
+                  <input class="text-input" id="inputJogo" type="text" placeholder="Ex.: GTA VI" />
+                  <span class="field-hint">Ajuda a IA a escrever os ganchos</span>
+                </div>
+                <div class="vision-warning" id="visionWarning">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+                  </svg>
+                  <span>O modelo atual não enxerga imagens. <a href="#" onclick="abrirAjustes('ia');return false;">Troque nos Ajustes.</a></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">Quantos cortes</span>
+              <div class="seg-control" id="segQty">
+                <div class="seg-indicator" id="segQtyInd"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-box">
+            <button class="btn-primary" id="btnFazerCortes" type="button" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>
+              </svg>
+              <span id="txtFazerCortes">Fazer cortes</span>
+            </button>
+            <span class="cta-reason" id="ctaReason">Escolha um vídeo primeiro</span>
+          </div>
+        </aside>
+      </div>
+
+      <section class="bottom-section cascade cascade-4" id="bottomSection"></section>
+    </main>
+
+    <!-- ============ TRABALHANDO ============ -->
+    <main class="main-wrap view" id="viewTrabalhando" hidden>
+      <h1 class="page-title" id="workTitulo">Fazendo os cortes…</h1>
+      <p class="page-sub" id="workVideo"></p>
+
+      <section class="glass-card work-card">
+        <div class="work-thumb" id="workThumb"><div class="scan"></div></div>
+        <div>
+          <div class="stepper" id="stepper"></div>
+          <div class="work-row">
+            <span class="work-pct" id="workPct">0%</span>
+            <span class="work-time" id="workTempo"></span>
+          </div>
+          <div class="progress-track lg"><div class="progress-fill" id="workBar" style="width:0%"></div></div>
+          <p class="work-frase" id="workFrase">Preparando tudo…</p>
+          <p class="work-info" id="workInfo"></p>
+        </div>
+      </section>
+
+      <div class="work-actions">
+        <span class="work-hint" id="workHint">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span id="workHintText">Pode fechar esta janela: os cortes continuam sozinhos.</span>
+        </span>
+        <div style="display:flex;gap:8px">
+          <button class="btn-ghost subtle" type="button" onclick="voltarDoTrabalho()">Voltar</button>
+          <button class="btn-secondary btn-danger" type="button" id="btnParar" onclick="pararCortes()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            Parar
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============ PRONTO ============ -->
+    <main class="main-wrap view" id="viewPronto" hidden>
+      <div class="pronto-head">
+        <div>
+          <h1 class="page-title" id="prontoTitulo">Cortes</h1>
+          <p class="page-sub" id="prontoSub" style="margin-top:4px"></p>
+        </div>
+        <div class="pronto-actions">
+          <button class="btn-ghost subtle" type="button" onclick="irInicio()">Voltar</button>
+          <button class="btn-secondary" type="button" onclick="api().abrir(S.pronto.pasta)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            Abrir a pasta
+          </button>
+          <button class="btn-secondary" type="button" id="btnProgramarTodos" hidden onclick="api().programar(S.pronto.pasta); toast('Abrindo a programação na janela clássica…')">Programar todos…</button>
+          <button class="btn-primary" type="button" onclick="fazerOutro()">Fazer outro vídeo</button>
+        </div>
+      </div>
+      <section class="cuts-grid" id="cutsGrid"></section>
+    </main>
+
+    <!-- ============ ERRO ============ -->
+    <main class="main-wrap view" id="viewErro" hidden>
+      <section class="glass-card erro-card">
+        <div class="error-icon-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+        </div>
+        <h1 id="erroTitulo">Não deu certo dessa vez</h1>
+        <p class="erro-texto" id="erroTexto"></p>
+        <p style="margin:0;font-size:13px;color:var(--texto-3)">Se continuar dando erro, peça ajuda a um adulto.</p>
+        <div class="erro-botoes">
+          <button class="btn-primary" type="button" id="btnTentar" onclick="tentarDeNovo()">Tentar de novo</button>
+          <button class="btn-secondary" type="button" onclick="api().ver_log()">Ver detalhes</button>
+          <button class="btn-ghost subtle" type="button" onclick="irInicio()">Voltar</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="quiet-footer">
+      Use só vídeos de quem deixou você cortar, e sempre dê o crédito.
+    </footer>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <div class="ajustes-overlay" id="ajustesOverlay"></div>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="brandDashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2563EB" stop-opacity="0.55" />
+        <stop offset="50%" stop-color="#3B82F6" stop-opacity="0.45" />
+        <stop offset="100%" stop-color="#00D4FF" stop-opacity="0.65" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <script>
+    // =====================================================================
+    // Ponte com o Python (app_web.py). Tudo o que a tela faz de verdade passa
+    // por api().<funcao>(): a resposta chega numa Promise.
+    // =====================================================================
+    const api = () => window.pywebview.api;
+    const pronta = new Promise((ok) => {
+      if (window.pywebview && window.pywebview.api) ok();
+      else window.addEventListener("pywebviewready", ok, { once: true });
+    });
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const sorteia = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+    const S = {
+      tela: "inicio",
+      site: false,
+      videoState: "vazio",      // vazio | arrastando | lendo | escolhido | baixando | erro
+      video: null,              // {caminho, nome, duracao, largura, altura, bytes, audio, jaCortado, pastaCortes, miniatura}
+      erroVideo: null,          // {titulo, texto, url}
+      download: { etapa: "preparando", pct: 0, titulo: "" },
+      tipo: "fala",
+      qtd: 5,
+      ia: { estado: "desligada", temVisao: true },
+      textos: {},
+      atualizacao: null,
+      pronto: { pasta: null },
+      erro: { video: null },
+    };
+
+    // Avisos que o Python manda (window.receber); os Ajustes tambem recebem
+    const handlers = {};
+    window.receber = (nome, dados) => {
+      try { handlers[nome]?.(dados); } catch (e) { console.error(e); }
+      try { $("ajustesFrame")?.contentWindow?.receber?.(nome, dados); } catch (e) { /* ainda abrindo */ }
+    };
+
+    // ----- utilidades visuais -----------------------------------------------------
+    function formatBytes(bytes) {
+      return ((bytes || 0) / (1024 * 1024 * 1024)).toFixed(1).replace(".", ",") + " GB";
+    }
+
+    function moveIndicator(containerSelector, activeSelector, indicatorId, instant = false) {
+      const container = document.querySelector(containerSelector);
+      const active = container?.querySelector(activeSelector);
+      const indicator = document.getElementById(indicatorId);
+      if (!container || !active || !indicator || !container.offsetParent) return;
+      if (instant) indicator.style.transition = "none";
+      const left = active.getBoundingClientRect().left - container.getBoundingClientRect().left - 4;
+      indicator.style.width = active.getBoundingClientRect().width + "px";
+      indicator.style.transform = `translateX(${Math.max(0, left)}px)`;
+      if (instant) { void indicator.offsetWidth; indicator.style.transition = ""; }
+    }
+
+    function syncAllIndicators(instant = false) {
+      moveIndicator(".nav-tabs", '.nav-tab[aria-selected="true"]', "navIndicator", instant);
+      moveIndicator("#segType", '.seg-btn[aria-pressed="true"]', "segTypeInd", instant);
+      moveIndicator("#segQty", '.seg-btn[aria-pressed="true"]', "segQtyInd", instant);
+    }
+
+    function toast(msg, tipo = "") {
+      const stack = $("toastStack");
+      const el = document.createElement("div");
+      el.className = "toast" + (tipo ? " is-" + tipo : "");
+      el.innerHTML = `<span style="width:8px;height:8px;border-radius:99px;background:var(--azul);flex-shrink:0"></span><span>${esc(msg)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = "opacity 180ms ease, transform 180ms ease";
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 200);
+      }, 4200);
+    }
+    window.toast = toast;
+
+    // Janelinha de confirmacao (no lugar das caixas do Windows)
+    function confirmar({ titulo, texto = "", lista = null, ok = "Continuar", cancelar = "Cancelar", perigo = false, soOk = false }) {
+      return new Promise((resolve) => {
+        const fundo = document.createElement("div");
+        fundo.className = "modal-fundo";
+        fundo.innerHTML = `
+          <div class="modal" role="dialog" aria-modal="true">
+            <h3>${esc(titulo)}</h3>
+            ${texto ? `<p>${esc(texto)}</p>` : ""}
+            ${lista ? `<ul>${lista.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}
+            <div class="modal-botoes">
+              ${soOk ? "" : `<button class="btn-ghost subtle" data-r="0">${esc(cancelar)}</button>`}
+              <button class="btn-primary ${perigo ? "perigo" : ""}" data-r="1">${esc(ok)}</button>
+            </div>
+          </div>`;
+        const fim = (r) => { document.removeEventListener("keydown", tecla, true); fundo.remove(); resolve(r); };
+        const tecla = (e) => {
+          if (e.key === "Escape") { e.stopPropagation(); fim(false); }
+          if (e.key === "Enter") { e.stopPropagation(); fim(true); }
+        };
+        fundo.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-r]");
+          if (b) fim(b.dataset.r === "1");
+          else if (e.target === fundo) fim(false);
+        });
+        document.addEventListener("keydown", tecla, true);
+        document.body.appendChild(fundo);
+        fundo.querySelector("[data-r='1']").focus();
+      });
+    }
+    window.confirmar = confirmar;
+
+    // ----- telas ----------------------------------------------------------------
+    const TELAS = { inicio: "viewInicio", trabalhando: "viewTrabalhando", pronto: "viewPronto", erro: "viewErro" };
+    function mostrarTela(nome) {
+      const trocar = () => {
+        Object.entries(TELAS).forEach(([n, id]) => { $(id).hidden = n !== nome; });
+        $("ffmpegScreen").classList.remove("is-visible");
+        S.tela = nome;
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => syncAllIndicators(true));
+      };
+      if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.startViewTransition(trocar);
+      } else {
+        trocar();
+      }
+    }
+
+    function irInicio() {
+      if (S.tela === "trabalhando") { voltarDoTrabalho(); return; }
+      mostrarTela("inicio");
+      renderBottomSection();
+    }
+
+    // ===================================================================
+    // INICIO: area do video
+    // ===================================================================
+    function renderVideoStage() {
+      const stage = $("videoStage");
+      stage.classList.remove("is-error");
+      const st = S.videoState;
+
+      if (st === "vazio" || st === "arrastando") {
+        const isDrag = st === "arrastando";
+        const valor = $("urlInput")?.value || "";
+        stage.innerHTML = `
+          <div class="dropzone ${isDrag ? "is-dragging" : ""}" id="dropzone">
+            <svg class="dropzone-border-svg" preserveAspectRatio="none">
+              <rect class="dropzone-border-rect" x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="16" ry="16" />
+            </svg>
+            <div class="dropzone-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
+              </svg>
+            </div>
+            <p class="dropzone-main-text">
+              ${isDrag ? "<strong>Pode soltar</strong> o vídeo aqui" : "Solte o vídeo aqui ou <strong>clique para procurar</strong>"}
+            </p>
+            <div class="url-bar" onclick="event.stopPropagation()">
+              <input id="urlInput" type="url" placeholder="…ou cole o link (YouTube, Instagram, TikTok, Kwai, Twitch)" value="${esc(valor)}" />
+              <button class="btn-secondary" type="button" id="btnBaixarUrl">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                Baixar
+              </button>
+            </div>
+            <p class="dropzone-hint">Ctrl+V em qualquer lugar também funciona</p>
+          </div>`;
+        $("dropzone").addEventListener("click", () => escolherViaDialogo());
+        $("btnBaixarUrl").addEventListener("click", () => baixar());
+        $("urlInput").addEventListener("keydown", (e) => { if (e.key === "Enter") baixar(); });
+      } else if (st === "lendo") {
+        stage.innerHTML = `
+          <div class="video-stack">
+            <div class="thumb-16-9 skeleton"></div>
+            <div class="skeleton" style="height:20px;width:82%"></div>
+            <div class="skeleton" style="height:15px;width:52%"></div>
+          </div>`;
+      } else if (st === "escolhido") {
+        const v = S.video;
+        const thumb = v.miniatura ? `<img src="${v.miniatura}" alt="" />` : `<div class="thumb-vazia"></div>`;
+        const semSom = !v.audio
+          ? (S.tipo === "gameplay" ? " · sem som (no Gameplay dá para cortar mesmo assim)" : ` · <span class="no-audio">sem som</span>`)
+          : "";
+        stage.innerHTML = `
+          <div class="video-stack">
+            <div class="thumb-16-9 landing">${thumb}</div>
+            <h2 class="video-title">${esc(v.nome)}</h2>
+            <div class="video-meta-row">
+              <p class="video-meta">${esc(v.duracao)} · ${v.largura}×${v.altura} · ${formatBytes(v.bytes)}${semSom}</p>
+              <div class="video-actions">
+                <button class="btn-ghost" type="button" onclick="escolherViaDialogo()">Trocar vídeo</button>
+                ${v.jaCortado ? `<button class="btn-ghost subtle" type="button" onclick="abrirPronto(S.video.pastaCortes)">Ver os cortes</button>` : ""}
+              </div>
+            </div>
+          </div>`;
+      } else if (st === "baixando") {
+        const d = S.download;
+        let valor = 1, texto = "Procurando o vídeo…";
+        if (d.etapa === "video") { valor = d.pct * 0.85; texto = `Baixando o vídeo: <strong>${Math.round(d.pct)}%</strong>`; }
+        else if (d.etapa === "audio") { valor = 85 + d.pct * 0.13; texto = `Baixando o som: <strong>${Math.round(d.pct)}%</strong>`; }
+        else if (d.etapa === "juntando") { valor = 99; texto = "Juntando vídeo e som…"; }
+        stage.innerHTML = `
+          <div class="video-stack">
+            <div class="thumb-16-9 skeleton"></div>
+            <h2 class="video-title">${esc(d.titulo || "Procurando o vídeo…")}</h2>
+            <div class="progress-track"><div class="progress-fill" style="width:${valor}%"></div></div>
+            <div class="download-status-row">
+              <span>${texto}</span>
+              <button class="btn-ghost subtle" type="button" onclick="cancelarDownload()">Cancelar</button>
+            </div>
+          </div>`;
+      } else if (st === "erro") {
+        const e = S.erroVideo || {};
+        stage.classList.add("is-error");
+        stage.innerHTML = `
+          <div class="error-center">
+            <div class="error-icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+              </svg>
+            </div>
+            <h2 class="video-title">${esc(e.titulo || "Não deu para usar esse vídeo")}</h2>
+            <p class="video-meta" style="white-space:pre-wrap">${esc(e.texto || "")}</p>
+            <div class="video-actions">
+              ${e.url ? `<button class="btn-secondary" type="button" onclick="baixar(S.erroVideo.url)">Tentar de novo</button>` : ""}
+              <button class="btn-ghost subtle" type="button" onclick="setVideoState('vazio')">Escolher outro</button>
+            </div>
+          </div>`;
+      }
+      updateCTA();
+    }
+
+    function setVideoState(next) {
+      S.videoState = next;
+      renderVideoStage();
+    }
+
+    async function escolherViaDialogo() {
+      if (S.videoState === "baixando") return;
+      const caminho = await api().escolher_arquivo();
+      if (caminho) usarVideo(caminho);
+    }
+
+    async function usarVideo(caminho) {
+      setVideoState("lendo");
+      const info = await api().info_video(caminho);
+      if (!info || info.erro) {
+        S.erroVideo = { titulo: "Não consegui abrir esse vídeo", texto: info?.erro || "", url: null };
+        setVideoState("erro");
+        return;
+      }
+      S.video = info;
+      setVideoState("escolhido");
+    }
+
+    // ----- baixar pelo link -----
+    async function baixar(link) {
+      if (S.videoState === "baixando") return;
+      const texto = link ?? ($("urlInput")?.value || "");
+      S.download = { etapa: "preparando", pct: 0, titulo: "" };
+      const anterior = S.videoState;
+      const r = await api().baixar_video(texto);
+      if (r.semLink) {
+        await confirmar({ titulo: "Cole o link do vídeo", soOk: true, ok: "Entendi",
+          texto: "Cole o link no campo (ele começa com https://).\n\nNo YouTube: clique em Compartilhar e depois em Copiar." });
+        if (S.videoState === "baixando") setVideoState(anterior === "baixando" ? "vazio" : anterior);
+        return;
+      }
+      if (r.caminho) {
+        S.urlAnterior = "";
+        await usarVideo(r.caminho);
+        toast("Vídeo baixado. Agora é só clicar em Fazer cortes.", "ok");
+      } else if (r.cancelado) {
+        setVideoState("vazio");
+        toast("Download cancelado.");
+      } else {
+        S.erroVideo = { titulo: "Não deu para baixar esse vídeo", texto: r.erro || "", url: r.url || null };
+        setVideoState("erro");
+      }
+    }
+
+    handlers.download = (d) => {
+      S.download = { etapa: d.etapa, pct: d.pct || 0, titulo: d.titulo || S.download.titulo || "" };
+      if (S.videoState !== "baixando") {
+        S.video = null;
+        setVideoState("baixando");
+      } else {
+        renderVideoStage();
+      }
+    };
+
+    async function cancelarDownload() {
+      await api().cancelar_download();
+      const row = document.querySelector(".download-status-row span");
+      if (row) row.textContent = "Cancelando…";
+    }
+
+    // ----- botao principal -----
+    function podeCortar() {
+      if (S.videoState === "baixando") return [false, "Esperando o download terminar"];
+      if (S.videoState !== "escolhido" || !S.video) return [false, "Escolha um vídeo primeiro"];
+      if (!S.video.audio && S.tipo !== "gameplay") return [false, "Esse vídeo não tem som: só dá para cortar no modo Gameplay"];
+      return [true, ""];
+    }
+
+    function updateCTA() {
+      const btn = $("btnFazerCortes");
+      const [pode, motivo] = podeCortar();
+      const estava = btn.disabled;
+      btn.disabled = !pode;
+      $("ctaReason").textContent = motivo;
+      $("txtFazerCortes").textContent = pode && S.video?.jaCortado ? "Fazer de novo" : "Fazer cortes";
+      if (pode && estava) {
+        btn.classList.remove("shine");
+        void btn.offsetWidth;
+        btn.classList.add("shine");
+      }
+    }
+
+    // ----- meus cortes / como funciona -----
+    async function renderBottomSection() {
+      const el = $("bottomSection");
+      const items = await api().recentes(4);
+      if (items.length) {
+        el.innerHTML = `
+          <h2 class="section-title">Meus cortes</h2>
+          <div class="recent-grid">
+            ${items.map((item, i) => `
+              <button class="recent-card" type="button" data-pasta="${esc(item.pasta)}" style="animation-delay:${i * 60}ms">
+                <div class="recent-cover skeleton" id="capaRecente${i}">
+                  <div class="recent-play-overlay">
+                    <span class="play-circle"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
+                  </div>
+                </div>
+                <div class="recent-meta">
+                  <p class="recent-name">${esc(item.nome)}</p>
+                  <p class="recent-sub">${item.qtd} ${item.qtd === 1 ? "corte" : "cortes"} · ${esc(item.quando)}</p>
+                </div>
+              </button>`).join("")}
+          </div>`;
+        el.querySelectorAll(".recent-card").forEach((b) => b.addEventListener("click", () => abrirPronto(b.dataset.pasta)));
+        items.forEach(async (item, i) => {
+          const capa = await api().capa_recente(item.pasta);
+          const box = $("capaRecente" + i);
+          if (box && capa) {
+            box.classList.remove("skeleton");
+            box.insertAdjacentHTML("afterbegin", `<img src="${capa}" alt="" style="animation:fadeIn var(--medio) var(--suave)" />`);
+          } else if (box) {
+            box.classList.remove("skeleton");
+          }
+        });
+      } else {
+        el.innerHTML = `
+          <h2 class="section-title">Como funciona</h2>
+          <div class="steps-grid">
+            <div class="glass-card step-card"><span class="step-num">1</span><p class="step-text">Escolha o vídeo ou cole o link</p></div>
+            <div class="glass-card step-card"><span class="step-num">2</span><p class="step-text">A IA acha os melhores momentos</p></div>
+            <div class="glass-card step-card"><span class="step-num">3</span><p class="step-text">Os cortes saem em pé, com legenda e capa</p></div>
+          </div>`;
+      }
+    }
+
+    // ----- tipo e quantidade -----
+    function marcarTipo(tipo) {
+      S.tipo = tipo;
+      document.querySelectorAll("#segType .seg-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === tipo)));
+      $("gameplayDrawer").classList.toggle("is-open", tipo === "gameplay");
+      syncVisionWarning();
+      syncAllIndicators();
+      if (S.videoState === "escolhido") renderVideoStage(); else updateCTA();
+    }
+
+    function montarQtds(qtds, padrao) {
+      const seg = $("segQty");
+      seg.querySelectorAll(".seg-btn").forEach((b) => b.remove());
+      qtds.forEach((n) => {
+        const b = document.createElement("button");
+        b.className = "seg-btn seg-qty-btn";
+        b.type = "button";
+        b.dataset.qty = n;
+        b.textContent = n;
+        b.setAttribute("aria-pressed", String(n === padrao));
+        b.addEventListener("click", () => marcarQtd(n));
+        seg.appendChild(b);
+      });
+      S.qtd = padrao;
+    }
+
+    function marcarQtd(n) {
+      S.qtd = Number(n);
+      document.querySelectorAll("#segQty .seg-btn").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.qty) === S.qtd)));
+      syncAllIndicators();
+    }
+
+    function syncVisionWarning() {
+      const semVisao = S.ia.estado === "pronta" && S.ia.temVisao === false;
+      $("visionWarning").classList.toggle("is-visible", S.tipo === "gameplay" && semVisao);
+    }
+
+    // ----- IA (pilula do topo) -----
+    async function atualizarIA() {
+      try {
+        const ia = await api().status_ia();
+        S.ia = ia;
+        const pill = $("iaPill");
+        pill.dataset.ia = ia.estado;
+        const textos = { pronta: "IA pronta", ligando: "Ligando IA…", desligada: "IA desligada", "sem-modelo": "Escolha a IA" };
+        $("iaPillText").textContent = textos[ia.estado] || "IA";
+        pill.title = {
+          pronta: `Inteligência artificial ligada${ia.modelo ? ": " + ia.modelo : ""}. Clique para ver os ajustes.`,
+          ligando: "A IA está carregando na placa de vídeo…",
+          desligada: "A IA está desligada: ela liga sozinha quando você fizer os cortes.",
+          "sem-modelo": "Nenhum modelo de IA escolhido. Clique para baixar ou escolher um.",
+        }[ia.estado] || "";
+        syncVisionWarning();
+      } catch (e) { /* tenta de novo depois */ }
+    }
+    window.atualizarIA = atualizarIA;
+
+    // ===================================================================
+    // FAZER OS CORTES / TRABALHANDO
+    // ===================================================================
+    const T = { ativo: false, valor: 0, alvo: 0, teto: 2, fraseEtapa: null, fraseQuando: 0, tipo: "fala", inicio: 0, preparando: false, timerAnima: null, timerPergunta: null, perguntando: false };
+
+    async function fazerCortes() {
+      const [pode] = podeCortar();
+      if (!pode) return;
+      const jogo = $("inputJogo").value.trim();
+      const r = await api().fazer_cortes(S.video.caminho, S.qtd, S.tipo, jogo);
+      if (r.jaRodando) {
+        entrarTrabalhando(false);
+        toast("Já tem um corte rodando. Mostrando ele.");
+        return;
+      }
+      entrarTrabalhando(true);
+    }
+
+    function montarStepper(passo) {
+      const nomes = T.tipo === "gameplay" ? S.textos.etapasGameplay : S.textos.etapas;
+      $("stepper").innerHTML = (nomes || ["Ouvir", "Escolher", "Montar"]).map((nome, i) => {
+        const n = i + 1;
+        const cls = n < passo ? "is-done" : n === passo ? "is-active" : "";
+        const dot = n < passo ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : n;
+        const linha = i < 2 ? `<span class="step-line ${n < passo ? "is-done" : ""}"></span>` : "";
+        return `<span class="step ${cls}"><span class="step-dot">${dot}</span>${esc(nome)}</span>${linha}`;
+      }).join("");
+      T.passo = passo;
+    }
+
+    function trocarFrase(texto) {
+      const el = $("workFrase");
+      if (el.textContent === texto) return;
+      el.classList.add("is-trocando");
+      setTimeout(() => { el.textContent = texto; el.classList.remove("is-trocando"); }, 200);
+    }
+
+    function entrarTrabalhando(preparando) {
+      Object.assign(T, { ativo: true, valor: 0, alvo: 0, teto: 2, fraseEtapa: null, fraseQuando: 0, tipo: S.tipo, inicio: Date.now() / 1000, preparando, passo: -1 });
+      $("workTitulo").textContent = "Fazendo os cortes…";
+      $("workVideo").textContent = S.video?.nome || "";
+      $("workThumb").innerHTML = (S.video?.miniatura ? `<img src="${S.video.miniatura}" alt="" />` : "") + `<div class="scan"></div>`;
+      $("btnParar").disabled = false;
+      $("workInfo").textContent = "";
+      $("workTempo").textContent = "";
+      $("workHintText").textContent = "Pode fechar esta janela: os cortes continuam sozinhos" + (S.textos.avisoZap ? " e o aviso chega no WhatsApp." : ".");
+      montarStepper(0);
+      trocarFrase(preparando ? "Ligando a inteligência artificial…" : "Conferindo se está tudo pronto…");
+      mostrarTela("trabalhando");
+      clearInterval(T.timerAnima);
+      clearInterval(T.timerPergunta);
+      T.timerAnima = setInterval(animarBarra, 100);
+      T.timerPergunta = setInterval(perguntarAndamento, 450);
+      perguntarAndamento();
+    }
+
+    function animarBarra() {
+      if (!T.ativo) return;
+      const alvo = Math.max(T.valor, T.alvo);
+      if (alvo > T.valor + 0.3) T.valor += (alvo - T.valor) * 0.18;
+      else T.valor += (T.teto - T.valor) * 0.004;
+      $("workBar").style.width = T.valor.toFixed(2) + "%";
+      $("workPct").textContent = Math.floor(T.valor) + "%";
+      const seg = Math.max(0, Date.now() / 1000 - T.inicio);
+      const m = Math.floor(seg / 60), s = Math.floor(seg % 60);
+      $("workTempo").textContent = `Tempo: ${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function pararLoops() {
+      T.ativo = false;
+      clearInterval(T.timerAnima);
+      clearInterval(T.timerPergunta);
+    }
+
+    async function perguntarAndamento() {
+      if (!T.ativo || T.perguntando) return;
+      T.perguntando = true;
+      let r;
+      try { r = await api().andamento(); } catch (e) { T.perguntando = false; return; }
+      T.perguntando = false;
+      if (!T.ativo) return;
+      const frases = (r.tipo === "gameplay" ? S.textos.frasesGameplay : S.textos.frases) || {};
+      const agora = Date.now() / 1000;
+
+      if (r.fase === "preparando") {
+        T.preparando = true;
+        T.teto = 4.5;
+        if (r.frase) trocarFrase(r.frase);
+        else if (T.fraseEtapa !== "ia" || agora - T.fraseQuando > 5) {
+          trocarFrase(sorteia(frases.ia || ["Ligando a inteligência artificial…"]));
+          T.fraseEtapa = "ia"; T.fraseQuando = agora;
+        }
+        return;
+      }
+      if (r.fase === "rodando") {
+        if (T.preparando) { T.preparando = false; T.alvo = 2; }
+        T.alvo = r.alvo; T.teto = r.teto;
+        if (r.inicio) T.inicio = r.inicio;
+        if (r.tipo && r.tipo !== T.tipo) { T.tipo = r.tipo; T.passo = -1; }
+        if (r.passo !== T.passo) montarStepper(r.passo);
+        if (r.video && !$("workVideo").textContent) $("workVideo").textContent = r.video;
+        if (r.etapa !== T.fraseEtapa || agora - T.fraseQuando > 5) {
+          trocarFrase(sorteia(frases[r.etapa] || frases.conferindo || ["Trabalhando…"]));
+          T.fraseEtapa = r.etapa; T.fraseQuando = agora;
+        }
+        $("workInfo").textContent = r.info || "";
+        return;
+      }
+      pararLoops();
+      if (r.fase === "pronto") {
+        T.valor = 100;
+        $("workBar").style.width = "100%";
+        $("workPct").textContent = "100%";
+        montarStepper(4);
+        setTimeout(() => abrirPronto(r.pasta, true, r.aviso), 450);
+      } else if (r.fase === "cancelado") {
+        irInicio();
+        toast("Os cortes foram parados.");
+      } else if (r.fase === "erro") {
+        mostrarErro(r.titulo, r.texto, r.video);
+      }
+    }
+
+    function voltarDoTrabalho() {
+      if (T.preparando) { toast("Espere a IA ligar (ou clique em Parar para desistir)."); return; }
+      pararLoops();
+      mostrarTela("inicio");
+      renderBottomSection();
+      toast("Os cortes continuam rodando. Clique em Fazer cortes para ver o andamento.");
+    }
+
+    async function pararCortes() {
+      const ok = await confirmar({ titulo: "Parar os cortes agora?", texto: "Os cortes que já ficaram prontos não se perdem.", ok: "Parar", perigo: true });
+      if (!ok) return;
+      pararLoops();
+      $("btnParar").disabled = true;
+      trocarFrase("Parando…");
+      await api().parar_cortes();
+      irInicio();
+      toast("Os cortes foram parados.");
+    }
+
+    // ===================================================================
+    // PRONTO
+    // ===================================================================
+    async function abrirPronto(pasta, comemorar = false, aviso = null) {
+      if (!pasta) return;
+      pararLoops();
+      S.pronto.pasta = pasta;
+      const r = await api().resultado(pasta);
+      $("prontoTitulo").innerHTML = comemorar
+        ? `<span class="celebra"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Os cortes estão prontos!`
+        : "Cortes";
+      $("prontoSub").textContent = `${r.itens.length} ${r.itens.length === 1 ? "corte" : "cortes"} de: ${r.nome}`;
+      $("btnProgramarTodos").hidden = !S.site;
+      const grid = $("cutsGrid");
+      if (!r.itens.length) {
+        grid.innerHTML = `<p class="vazio-msg">Nenhum corte nesta pasta.</p>`;
+      } else {
+        grid.innerHTML = r.itens.map((it, i) => `
+          <article class="glass-card cut-card" style="animation-delay:${Math.min(i, 12) * 55}ms">
+            <button class="cut-cover skeleton" type="button" data-i="${i}" data-acao="assistir" title="Assistir">
+              <div class="recent-play-overlay"><span class="play-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            </button>
+            <p class="cut-title">${String(it.numero).padStart(2, "0")}. ${esc(it.titulo)}</p>
+            ${it.nota != null ? `<span class="cut-nota">Nota da IA: ${Math.round(Number(it.nota))}/10</span>` : ""}
+            <div class="cut-actions">
+              <button class="btn-secondary" type="button" data-i="${i}" data-acao="assistir">Assistir</button>
+              <button class="btn-secondary" type="button" data-i="${i}" data-acao="copiar" title="Copiar a legenda para postar">Copiar</button>
+            </div>
+            ${S.site ? `<button class="btn-ghost" type="button" data-acao="programar">Programar postagem</button>` : ""}
+          </article>`).join("");
+        grid.onclick = async (e) => {
+          const b = e.target.closest("[data-acao]");
+          if (!b) return;
+          const it = r.itens[Number(b.dataset.i)];
+          if (b.dataset.acao === "assistir") api().abrir(it.arquivo);
+          if (b.dataset.acao === "copiar") {
+            await api().copiar(it.legenda || it.titulo);
+            toast("Legenda copiada. É só colar na hora de postar.", "ok");
+          }
+          if (b.dataset.acao === "programar") { api().programar(S.pronto.pasta); toast("Abrindo a programação na janela clássica…"); }
+        };
+        // capas: uma de cada vez, sem travar
+        (async () => {
+          for (let i = 0; i < r.itens.length; i++) {
+            if (S.pronto.pasta !== pasta) return;
+            const capa = await api().capa_corte(r.itens[i].arquivo, r.itens[i].capa);
+            const box = grid.querySelector(`.cut-cover[data-i="${i}"]`);
+            if (!box) return;
+            box.classList.remove("skeleton");
+            if (capa) box.insertAdjacentHTML("afterbegin", `<img src="${capa}" alt="" style="animation:fadeIn var(--lento) var(--suave)" />`);
+          }
+        })();
+      }
+      mostrarTela("pronto");
+      if (aviso) toast(aviso, "erro");
+    }
+
+    function fazerOutro() {
+      S.video = null;
+      S.videoState = "vazio";
+      renderVideoStage();
+      mostrarTela("inicio");
+      renderBottomSection();
+    }
+
+    // ===================================================================
+    // ERRO
+    // ===================================================================
+    function mostrarErro(titulo, texto, video) {
+      S.erro.video = video || null;
+      $("erroTitulo").textContent = titulo || "Não deu certo dessa vez";
+      $("erroTexto").textContent = texto || "";
+      $("btnTentar").hidden = !video;
+      mostrarTela("erro");
+    }
+
+    async function tentarDeNovo() {
+      mostrarTela("inicio");
+      if (S.erro.video) await usarVideo(S.erro.video);
+    }
+
+    // ===================================================================
+    // AJUSTES (painel por cima, em ajustes.html)
+    // ===================================================================
+    function abrirAjustes(secao) {
+      const overlay = $("ajustesOverlay");
+      let frame = $("ajustesFrame");
+      document.body.classList.add("ajustes-aberto");
+      overlay.classList.add("is-open");
+      if (!frame) {
+        frame = document.createElement("iframe");
+        frame.id = "ajustesFrame";
+        frame.title = "Ajustes";
+        frame.src = "ajustes.html" + (secao ? "?secao=" + secao : "");
+        overlay.appendChild(frame);
+      } else {
+        frame.contentWindow.abrirAjustes?.(secao);
+      }
+      frame.focus();
+    }
+    window.fecharAjustes = () => {
+      $("ajustesOverlay").classList.remove("is-open");
+      document.body.classList.remove("ajustes-aberto");
+      atualizarIA();
+    };
+    window.ajustesSalvos = (d) => {
+      if (d && d.qtd && S.tela === "inicio") marcarQtd(d.qtd);
+    };
+
+    // ===================================================================
+    // ATUALIZACAO DO APP
+    // ===================================================================
+    function mostrarFaixa(ver) {
+      $("updateBanner").classList.toggle("is-visible", ver);
+    }
+
+    async function procurarAtualizacao() {
+      mostrarAtualizacao(await api().procurar_atualizacao());
+    }
+
+    function mostrarAtualizacao(info) {
+      if (!info) return;
+      S.atualizacao = info;
+      const versao = info.jeito === "setup" ? `versão ${info.versao}` : info.versao;
+      $("updateText").innerHTML = `<strong>Atualização disponível</strong> (${esc(versao)})`;
+      mostrarFaixa(true);
+    }
+    window.procurarAtualizacaoMostrar = mostrarAtualizacao;
+
+    async function verNovidades() {
+      const info = S.atualizacao;
+      if (!info) return;
+      const ok = await confirmar({ titulo: "O que tem de novo", lista: info.novidades.length ? info.novidades : ["(sem descrição)"], ok: "Atualizar agora", cancelar: "Depois" });
+      if (ok) atualizarAgora(true);
+    }
+
+    async function atualizarAgora(jaConfirmou = false) {
+      const info = S.atualizacao;
+      if (!info) return;
+      if (!jaConfirmou) {
+        const texto = info.jeito === "git"
+          ? "Vai abrir a janela de atualização e o app fecha.\nQuando terminar, abra o pup_cortes de novo."
+          : "O app fecha e o instalador abre (o Windows pede permissão).\nSuas configurações, vídeos e modelos de IA são mantidos.";
+        if (!(await confirmar({ titulo: `Atualizar para a versão ${info.versao}?`, texto, ok: "Atualizar" }))) return;
+      }
+      $("btnAtualizar").disabled = true;
+      $("updateText").innerHTML = "<strong>Baixando a atualização…</strong>";
+      const r = await api().atualizar_agora();
+      if (r && r.erro) {
+        $("btnAtualizar").disabled = false;
+        $("updateText").innerHTML = `<strong>⚠ ${esc(r.erro)}</strong>`;
+      }
+    }
+    handlers.atualizacao = (d) => {
+      $("updateText").innerHTML = `<strong>Baixando a atualização…${d.pct != null ? " " + d.pct + "%" : ""}</strong>`;
+    };
+
+    // ===================================================================
+    // FECHAR E ARRASTAR
+    // ===================================================================
+    handlers["pedir-fechar"] = async (motivo) => {
+      const textos = {
+        download: ["Um vídeo está sendo baixado", "Fechar a janela cancela o download.", "Fechar mesmo assim"],
+        modelo: ["Um modelo de IA está sendo baixado", "Fechar pausa o download. Da próxima vez ele continua de onde parou.", "Fechar"],
+        cortes: ["Os cortes continuam sozinhos", "Mesmo com a janela fechada, os cortes continuam rodando.", "Fechar a janela"],
+      }[motivo] || ["Fechar o pup_cortes?", "", "Fechar"];
+      if (await confirmar({ titulo: textos[0], texto: textos[1], ok: textos[2] })) {
+        if (motivo === "modelo") $("ajustesFrame")?.contentWindow?.pausarTudo?.();
+        api().fechar_mesmo();
+      }
+    };
+
+    handlers["video-solto"] = (caminho) => {
+      document.body.classList.remove("arrastando");
+      if (document.body.classList.contains("ajustes-aberto")) return;
+      if (S.tela !== "inicio") mostrarTela("inicio");
+      if (S.videoState === "baixando") { toast("Espere o download terminar."); return; }
+      usarVideo(caminho);
+    };
+
+    let contaArrasto = 0;
+    window.addEventListener("dragenter", (e) => {
+      if (!e.dataTransfer?.types?.includes("Files")) return;
+      contaArrasto++;
+      if (S.tela === "inicio" && (S.videoState === "vazio" || S.videoState === "escolhido" || S.videoState === "erro")) {
+        S.antesDoArrasto = S.videoState;
+        if (S.videoState !== "arrastando") setVideoState("arrastando");
+      }
+    });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("dragleave", () => {
+      contaArrasto = Math.max(0, contaArrasto - 1);
+      if (contaArrasto === 0 && S.videoState === "arrastando") setVideoState(S.antesDoArrasto || "vazio");
+    });
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      contaArrasto = 0;
+      if (S.videoState === "arrastando") setVideoState("lendo");
+      // o caminho do arquivo chega pelo Python (aviso "video-solto")
+      setTimeout(() => { if (S.videoState === "lendo" && !S.video) { /* sem resposta: volta */ } }, 3000);
+    });
+
+    // Ctrl+V em qualquer lugar: um link vai para o campo do link
+    window.addEventListener("paste", (e) => {
+      const alvo = e.target;
+      if (alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA") && alvo.id !== "urlInput") return;
+      if (S.tela !== "inicio" || S.videoState === "baixando") return;
+      const text = e.clipboardData?.getData("text")?.trim();
+      if (text && /https?:\/\//i.test(text)) {
+        e.preventDefault();
+        if (S.videoState !== "vazio") setVideoState("vazio");
+        const input = $("urlInput");
+        if (input) {
+          input.value = text;
+          input.focus();
+          toast("Link colado! Clique em Baixar para continuar.");
+        }
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("ajustes-aberto")) {
+        $("ajustesFrame")?.contentWindow?.fecharAjustes?.();
+      }
+    });
+
+    // ===================================================================
+    // COMECO
+    // ===================================================================
+    document.querySelectorAll("#segType .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        marcarTipo(btn.dataset.type);
+        api().salvar_inicio(S.tipo, null);
+      });
+    });
+    $("inputJogo").addEventListener("change", () => api().salvar_inicio(null, $("inputJogo").value));
+    $("btnFazerCortes").addEventListener("click", fazerCortes);
+    $("iaPill").addEventListener("click", () => abrirAjustes("ia"));
+    $("btnAjustes").addEventListener("click", () => abrirAjustes());
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        if (tab.dataset.tab === "cortes") { irInicio(); return; }
+        api().abrir_aba(tab.dataset.tab);
+        toast(`Abrindo ${tab.textContent} na janela clássica…`);
+      });
+    });
+
+    window.addEventListener("resize", () => syncAllIndicators(true));
+    document.fonts?.ready?.then(() => syncAllIndicators(true));
+    const ro = new ResizeObserver(() => syncAllIndicators(true));
+    document.querySelectorAll(".nav-tabs, .seg-control").forEach((el) => ro.observe(el));
+
+    renderVideoStage();
+
+    pronta.then(async () => {
+      const d = await api().iniciar();
+      S.site = d.site;
+      S.textos = d;
+      $("navTabs").hidden = !d.site;
+      $("inputJogo").value = d.jogo || "";
+      montarQtds(d.qtds, d.qtd);
+      marcarTipo(d.tipo);
+      syncAllIndicators(true);
+      atualizarIA();
+      setInterval(atualizarIA, 30000);
+      setTimeout(procurarAtualizacao, 4000);
+
+      if (d.ffmpegErro) {
+        Object.values(TELAS).forEach((id) => { $(id).hidden = true; });
+        $("ffmpegTexto").textContent = d.ffmpegErro;
+        $("ffmpegScreen").classList.add("is-visible");
+        return;
+      }
+      renderBottomSection();
+      if (d.rodando) {
+        entrarTrabalhando(false);
+      } else if (d.videoInicial) {
+        usarVideo(d.videoInicial);
+      }
+    });
+  </script>
+</body>
+</html>

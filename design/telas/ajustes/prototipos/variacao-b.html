@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pup_cortes — Ajustes (Variação B)</title>
+  <style>
+    :root {
+      --fundo: #F5F8FD;
+      --fundo-aurora:
+        radial-gradient(1200px 600px at 10% -10%, #DCEBFF 0%, transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, #D6F7FF 0%, transparent 55%),
+        radial-gradient(800px 600px at 50% 120%, #EEE9FF 0%, transparent 60%);
+      --vidro: rgba(255, 255, 255, 0.68);
+      --vidro-forte: rgba(255, 255, 255, 0.88);
+      --vidro-borda: rgba(255, 255, 255, 0.92);
+      --linha: rgba(15, 23, 42, 0.08);
+
+      --texto: #0F172A;
+      --texto-2: #475569;
+      --texto-3: #94A3B8;
+
+      --azul: #2563EB;
+      --azul-forte: #1D4ED8;
+      --ciano: #00D4FF;
+      --marinho: #0F172A;
+      --degrade-marca: linear-gradient(135deg, #2563EB 0%, #3B82F6 45%, #00D4FF 100%);
+      --azul-suave: #EAF1FF;
+
+      --verde: #16A34A;
+      --verde-suave: #E8F8EE;
+      --ambar: #D97706;
+      --ambar-suave: #FFF5E1;
+      --vermelho: #DC2626;
+      --vermelho-suave: #FDECEC;
+
+      --rapido: 140ms;
+      --medio: 240ms;
+      --lento: 420ms;
+      --suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --fonte-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --fonte-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--fonte-texto);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--texto);
+      background-color: var(--fundo);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora-bg {
+      position: fixed;
+      inset: -8%;
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--fundo-aurora);
+      animation: auroraFloat 40s ease-in-out infinite alternate;
+    }
+    @keyframes auroraFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(-1.5%, 1.2%, 0) scale(1.03); }
+      100% { transform: translate3d(1.5%, -1%, 0) scale(1.01); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra do topo idêntica à tela Início */
+    .topbar {
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px) saturate(1.5);
+      border-bottom: 1px solid var(--linha);
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--texto); }
+    .brand-logo-wrap { width: 36px; height: 36px; border-radius: 11px; padding: 2px; background: var(--degrade-marca); box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.45); }
+    .brand-logo-wrap img { width: 100%; height: 100%; border-radius: 9px; display: block; object-fit: cover; background: #0F172A; }
+    .brand-name { font-family: var(--fonte-titulo); font-weight: 600; font-size: 16px; }
+
+    .topbar-center-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.05);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--texto);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .ia-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--vidro-forte);
+      border: 1px solid var(--linha);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--texto);
+      cursor: pointer;
+    }
+    .ia-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--verde); }
+    .ia-dot[data-st="off"] { background: var(--texto-3); }
+    .ia-dot[data-st="warn"] { background: var(--ambar); }
+    .ia-dot[data-st="err"] { background: var(--vermelho); }
+
+    /* Layout tela cheia: menu lateral fixo + conteúdo rolando */
+    .full-split {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 968px;
+      margin: 0 auto;
+      padding: 18px 24px 0;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .side-rail {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      padding: 12px;
+      border-radius: 20px;
+      background: var(--vidro);
+      backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid var(--linha);
+      box-shadow: 0 1px 0 var(--vidro-borda) inset, 0 8px 24px -12px rgba(15, 23, 42, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rail-inner { position: relative; display: flex; flex-direction: column; gap: 4px; }
+
+    .rail-indicator {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--azul-suave);
+      border: 1px solid rgba(37, 99, 235, 0.14);
+      transition: transform var(--medio) var(--suave);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .rail-btn {
+      position: relative;
+      z-index: 1;
+      height: 40px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--texto-2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: color var(--rapido) var(--suave);
+      white-space: nowrap;
+    }
+    .rail-btn:hover { color: var(--texto); }
+    .rail-btn.is-active { color: var(--azul-forte); font-weight: 600; }
+
+    .scroll-pane {
+      overflow-y: auto;
+      padding: 2px 4px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      scroll-behavior: smooth;
+    }
+
+    .sec-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-margin-top: 8px;
+    }
+
+    .section-title { margin: 0; font-family: var(--fonte-titulo); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+    .section-sub { margin: 2px 0 0; font-size: 13px; color: var(--texto-2); }
+
+    .glass-card {
+      background: var(--vidro);
+      backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid var(--linha);
+      box-shadow: 0 1px 0 var(--vidro-borda) inset, 0 8px 24px -12px rgba(15, 23, 42, 0.10);
+      border-radius: 20px;
+      padding: 16px 18px;
+    }
+
+    .card-title { margin: 0 0 10px; font-family: var(--fonte-titulo); font-size: 15.5px; font-weight: 600; }
+
+    /* Legenda + Prévia 9:16 */
+    .legenda-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 168px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .swatch-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 6px; }
+    .swatch-btn {
+      width: 34px; height: 34px; border-radius: 999px; border: 2px solid rgba(15, 23, 42, 0.14);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+      transition: transform var(--rapido) var(--mola), box-shadow var(--rapido) var(--suave);
+    }
+    .swatch-btn:hover { transform: scale(1.08); }
+    .swatch-btn.is-selected { box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 5px var(--azul); transform: scale(1.1); }
+    .swatch-btn svg { opacity: 0; transform: scale(0.6); transition: opacity var(--rapido) var(--suave), transform var(--medio) var(--mola); }
+    .swatch-btn.is-selected svg { opacity: 1; transform: scale(1); }
+
+    .preview-9-16 {
+      width: 168px; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; position: relative;
+      background: linear-gradient(155deg, #0F172A 0%, #1E3A8A 55%, #0284C7 100%);
+      box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.35);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 10px; text-align: center;
+    }
+    .preview-badge-top {
+      position: absolute; top: 10px; left: 10px; font-size: 10px; font-weight: 600;
+      color: rgba(255, 255, 255, 0.85); background: rgba(15, 23, 42, 0.45); padding: 2px 7px; border-radius: 999px;
+    }
+    .preview-caption { font-family: var(--fonte-titulo); font-weight: 800; font-size: 15px; line-height: 1.25; color: #FFFFFF; text-shadow: 0 2px 6px rgba(0,0,0,0.8); margin-bottom: 18px; }
+    .preview-highlight { transition: color 200ms ease; }
+    .preview-credit { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.82); text-shadow: 0 1px 4px rgba(0,0,0,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 13px; font-weight: 500; color: var(--texto-2); }
+    .field-hint { font-size: 12px; color: var(--texto-2); margin: 0; }
+
+    .text-input {
+      width: 100%; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linha);
+      background: rgba(255, 255, 255, 0.84); font-family: inherit; font-size: 14px; color: var(--texto); outline: none;
+    }
+    .text-input:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+
+    .seg-control {
+      position: relative; display: inline-flex; align-items: center; padding: 4px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.055); border: 1px solid var(--linha);
+    }
+    .seg-indicator {
+      position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); border-radius: 10px;
+      background: #FFFFFF; box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.14);
+      transition: transform var(--medio) var(--mola), width var(--medio) var(--suave); z-index: 0;
+    }
+    .seg-btn {
+      position: relative; z-index: 1; border: 0; background: transparent; font-family: inherit;
+      font-size: 13.5px; font-weight: 600; color: var(--texto-2); padding: 7px 14px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .seg-btn[aria-pressed="true"] { color: var(--texto); }
+
+    .btn-primary {
+      height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--degrade-marca); color: #FFFFFF;
+      font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.45);
+    }
+    .btn-secondary {
+      height: 36px; padding: 0 13px; border-radius: 11px; border: 1px solid var(--linha);
+      background: var(--vidro-forte); color: var(--texto); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-secondary:hover { background: #FFFFFF; }
+    .btn-ghost {
+      border: 0; background: transparent; color: var(--azul); font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 6px 10px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-ghost:hover { background: var(--azul-suave); }
+    .btn-ghost.subtle { color: var(--texto-2); font-weight: 500; }
+    .btn-ghost.subtle:hover { background: rgba(15, 23, 42, 0.06); color: var(--texto); }
+
+    /* IA */
+    .ia-hero-card { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .ia-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ia-hero-status { display: flex; align-items: center; gap: 12px; }
+    .status-orb { width: 42px; height: 42px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--verde-suave); color: var(--verde); }
+    .status-orb.is-off { background: rgba(15, 23, 42, 0.07); color: var(--texto-2); }
+    .status-orb.is-loading { background: var(--azul-suave); color: var(--azul); }
+    .status-orb.is-warn { background: var(--ambar-suave); color: var(--ambar); }
+    .status-orb.is-err { background: var(--vermelho-suave); color: var(--vermelho); }
+    .pulse-ring { width: 11px; height: 11px; border-radius: 99px; background: var(--verde); animation: iaPulse 2s ease-in-out infinite; }
+    @keyframes iaPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .spin-ring { width: 20px; height: 20px; border-radius: 99px; border: 2.5px solid rgba(37, 99, 235, 0.22); border-top-color: var(--azul); animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hero-state-title { margin: 0; font-family: var(--fonte-titulo); font-size: 16px; font-weight: 600; }
+    .hero-state-sub { margin: 2px 0 0; font-size: 13px; color: var(--texto-2); }
+
+    .meters-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .meter-box { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.65); border: 1px solid var(--linha); display: flex; flex-direction: column; gap: 6px; }
+    .meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .meter-name { font-weight: 600; color: var(--texto); }
+    .meter-val { font-variant-numeric: tabular-nums; color: var(--texto-2); }
+    .meter-track { height: 7px; border-radius: 99px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 99px; background: var(--degrade-marca); transition: width 420ms var(--suave); }
+
+    .progress-track { height: 9px; border-radius: 99px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
+    .progress-fill { position: relative; height: 100%; border-radius: 99px; background: var(--degrade-marca); overflow: hidden; }
+    .progress-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent); animation: shimmer 1.2s linear infinite; }
+    @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+    .test-bubble { padding: 10px 14px; border-radius: 14px; background: var(--azul-suave); border: 1px solid rgba(37, 99, 235, 0.16); font-size: 13px; display: none; flex-direction: column; gap: 4px; }
+    .test-bubble.is-visible { display: flex; }
+
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .chip-brand { background: var(--degrade-marca); color: #FFFFFF; }
+    .chip-ok { background: var(--verde-suave); color: var(--verde); }
+    .chip-warn { background: var(--ambar-suave); color: #92400E; }
+    .chip-err { background: var(--vermelho-suave); color: var(--vermelho); }
+    .chip-neutral { background: rgba(15, 23, 42, 0.07); color: var(--texto-2); }
+
+    .local-models-list { display: flex; flex-direction: column; gap: 8px; }
+    .local-model-card { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.72); border: 1px solid var(--linha); display: flex; flex-direction: column; gap: 8px; }
+    .local-model-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .inline-confirm { padding: 10px 12px; border-radius: 12px; background: var(--ambar-suave); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: #78350F; }
+    .empty-models-box { padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--texto-2); }
+
+    .catalog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .model-card {
+      padding: 13px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.76); border: 1px solid var(--linha);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .model-card.is-recommended {
+      border: 1.5px solid transparent;
+      background: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)) padding-box, var(--degrade-marca) border-box;
+    }
+    .model-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .model-name { margin: 0; font-size: 14px; font-weight: 600; }
+    .model-company { font-size: 11.5px; color: var(--texto-2); }
+    .model-desc { margin: 0; font-size: 12px; color: var(--texto-2); line-height: 1.4; }
+    .model-meta { font-size: 11.5px; color: var(--texto-2); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .model-inline-warn { padding: 9px 10px; border-radius: 12px; font-size: 12px; line-height: 1.35; display: flex; flex-direction: column; gap: 8px; }
+    .model-inline-warn.warn { background: var(--ambar-suave); color: #78350F; }
+    .model-inline-warn.err { background: var(--vermelho-suave); color: #7F1D1D; }
+
+    .adv-drawer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--medio) var(--suave), opacity var(--medio) var(--suave); }
+    .adv-drawer.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 12px; }
+    .adv-drawer-inner { overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
+    .row-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Barra de alterações não salvas fixa no fundo da área */
+    .unsaved-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      z-index: 30;
+      width: min(560px, calc(100vw - 32px));
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: var(--vidro-forte);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(37, 99, 235, 0.24);
+      box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--medio) var(--mola), opacity var(--medio) var(--suave);
+    }
+    .unsaved-bar.is-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+
+    .toast-stack { position: fixed; right: 20px; bottom: 72px; z-index: 60; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast {
+      pointer-events: auto; padding: 10px 14px; border-radius: 14px; background: var(--vidro-forte);
+      border: 1px solid var(--linha); box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.22);
+      font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+    }
+
+    .proto-panel { position: fixed; left: 14px; bottom: 10px; z-index: 70; max-width: calc(100vw - 28px); }
+    .proto-toggle {
+      height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(15, 23, 42, 0.88); color: #FFFFFF; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .proto-drawer {
+      margin-top: 8px; padding: 12px; border-radius: 16px; background: rgba(15, 23, 42, 0.94); color: #F8FAFC;
+      backdrop-filter: blur(16px); display: none; flex-direction: column; gap: 8px; width: min(680px, calc(100vw - 28px));
+    }
+    .proto-panel.is-open .proto-drawer { display: flex; }
+    .proto-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .proto-label { font-size: 11px; color: #94A3B8; margin-right: 4px; font-weight: 600; }
+    .proto-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.08); color: #E2E8F0;
+      font-family: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .proto-btn.is-active { background: var(--azul); border-color: #60A5FA; color: #FFFFFF; font-weight: 600; }
+
+    @media (max-width: 890px) {
+      .topbar { padding: 0 16px; }
+      .full-split { padding: 14px 16px 0; grid-template-columns: 188px minmax(0, 1fr); gap: 14px; }
+      .catalog-grid { grid-template-columns: 1fr; }
+      .legenda-layout { grid-template-columns: minmax(0, 1fr) 144px; gap: 14px; }
+      .preview-9-16 { width: 144px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" onclick="return false;">
+        <span class="brand-logo-wrap"><img src="__LOGO_DATA_URI__" alt="pup_cortes" /></span>
+        <span class="brand-name">pup_cortes</span>
+      </a>
+
+      <span class="topbar-center-badge">Ajustes dos cortes</span>
+
+      <div class="topbar-right">
+        <button class="ia-pill" type="button" onclick="scrollToSec('ia')">
+          <span class="ia-dot" id="topIaDot" data-st="ok"></span>
+          <span id="topIaText">IA pronta</span>
+        </button>
+        <button class="btn-secondary" type="button" onclick="showToast('Voltaria para a tela Início.')">← Voltar</button>
+      </div>
+    </header>
+
+    <div class="full-split">
+      <!-- Menu lateral fixo -->
+      <aside class="side-rail">
+        <nav class="rail-inner" id="railNav">
+          <div class="rail-indicator" id="railInd"></div>
+          <button class="rail-btn is-active" data-sec="legenda" onclick="scrollToSec('legenda')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Legenda
+          </button>
+          <button class="rail-btn" data-sec="cortes" onclick="scrollToSec('cortes')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>
+            Cortes
+          </button>
+          <button class="rail-btn" data-sec="ia" onclick="scrollToSec('ia')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+            Inteligência IA
+          </button>
+          <button class="rail-btn" data-sec="baixador" onclick="scrollToSec('baixador')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Baixador
+          </button>
+          <button class="rail-btn" data-sec="sobre" onclick="scrollToSec('sobre')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            Sobre
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Conteúdo rolando continuamente -->
+      <main class="scroll-pane" id="scrollPane">
+        <!-- 1. Legenda -->
+        <section class="sec-block" id="sec-legenda">
+          <div>
+            <h2 class="section-title">Legenda</h2>
+            <p class="section-sub">Como as palavras e o crédito aparecem nos cortes em pé.</p>
+          </div>
+          <div class="glass-card legenda-layout">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="field-group">
+                <span class="field-label">Cor da palavra em destaque</span>
+                <div class="swatch-grid" id="swatchGrid"></div>
+                <p class="field-hint">Escolhida: <strong id="swatchName">amarelo</strong></p>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inputCredito">Crédito do canal original (aparece no vídeo)</label>
+                <input class="text-input" id="inputCredito" type="text" value="@next_level_pc" placeholder="@nomedocanal" />
+              </div>
+            </div>
+            <div class="preview-9-16">
+              <span class="preview-badge-top">Prévia 9:16</span>
+              <div class="preview-caption">ISSO AQUI É <span class="preview-highlight" id="previewHighlight" style="color:#FFE600">MUITO</span> BOM</div>
+              <div class="preview-credit" id="previewCredit">@next_level_pc</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Cortes -->
+        <section class="sec-block" id="sec-cortes">
+          <div>
+            <h2 class="section-title">Cortes</h2>
+            <p class="section-sub">Preferências padrão para novos vídeos.</p>
+          </div>
+          <div class="glass-card" style="display:flex;flex-direction:column;gap:14px">
+            <div class="field-group">
+              <span class="field-label">Quantos cortes por vídeo</span>
+              <div>
+                <div class="seg-control" id="segQtd">
+                  <div class="seg-indicator" id="segQtdInd"></div>
+                  <button class="seg-btn" type="button" data-qtd="3" aria-pressed="false">3</button>
+                  <button class="seg-btn" type="button" data-qtd="5" aria-pressed="true">5</button>
+                  <button class="seg-btn" type="button" data-qtd="8" aria-pressed="false">8</button>
+                  <button class="seg-btn" type="button" data-qtd="10" aria-pressed="false">10</button>
+                </div>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inputAssunto">Assunto do canal (ajuda a inteligência artificial a escolher)</label>
+              <input class="text-input" id="inputAssunto" type="text" value="GTA VI" placeholder="Ex.: podcast de tecnologia, com humor" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Inteligência artificial -->
+        <section class="sec-block" id="sec-ia">
+          <div>
+            <h2 class="section-title">Inteligência artificial</h2>
+            <p class="section-sub">Roda 100% no seu PC usando a placa de vídeo.</p>
+          </div>
+
+          <div class="glass-card ia-hero-card" id="iaHeroCard"></div>
+
+          <div class="glass-card">
+            <div class="row-inline" style="justify-content:space-between;margin-bottom:10px">
+              <h3 class="card-title" style="margin:0">Meus modelos</h3>
+              <button class="btn-ghost subtle" type="button" onclick="showToast('Lista atualizada.')">Atualizar lista</button>
+            </div>
+            <div id="localModelsContainer"></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="catalog-head">
+              <div>
+                <h3 class="card-title" style="margin:0">Baixar modelos</h3>
+                <p class="field-hint" style="margin-top:2px">Escolha conforme a memória da sua placa de vídeo.</p>
+              </div>
+              <div class="seg-control" id="segGrupo">
+                <div class="seg-indicator" id="segGrupoInd"></div>
+                <button class="seg-btn" type="button" data-grupo="recomendado" aria-pressed="true">Recomendados</button>
+                <button class="seg-btn" type="button" data-grupo="menor" aria-pressed="false">Menores</button>
+                <button class="seg-btn" type="button" data-grupo="maior" aria-pressed="false">Maiores</button>
+              </div>
+            </div>
+            <div class="catalog-grid" id="catalogGrid"></div>
+          </div>
+
+          <div class="glass-card">
+            <button class="btn-ghost" type="button" style="width:100%;justify-content:space-between;padding:2px 0" onclick="toggleAvancado()">
+              <span style="font-family:var(--fonte-titulo);font-size:15px;color:var(--texto)">Avançado</span>
+              <span id="advChevron" style="font-size:12px;color:var(--texto-2)">Mostrar ▾</span>
+            </button>
+            <div class="adv-drawer" id="advDrawer">
+              <div class="adv-drawer-inner">
+                <div class="field-group">
+                  <label class="field-label" for="inputPastaModelos">Pasta dos modelos (.gguf)</label>
+                  <div class="row-inline">
+                    <input class="text-input" id="inputPastaModelos" style="flex:1;min-width:200px" value="D:\Projetos\Pup Cortes\CortesAutomaticos\modelos" readonly />
+                    <button class="btn-secondary" type="button" onclick="api.escolherPastaModelos()">Procurar…</button>
+                    <button class="btn-ghost" type="button" onclick="api.abrirPastaModelos()">Abrir a pasta</button>
+                  </div>
+                </div>
+                <div class="row-inline" style="justify-content:space-between;padding-top:6px;border-top:1px solid var(--linha)">
+                  <span style="font-size:13px">Motor de IA: <strong>llama.cpp b12973</strong></span>
+                  <button class="btn-secondary" type="button" onclick="api.atualizarMotor()">Atualizar o motor</button>
+                </div>
+                <div class="row-inline" style="justify-content:space-between;padding-top:6px;border-top:1px solid var(--linha)">
+                  <span style="font-size:13px">Endereço para scripts: <code style="background:rgba(15,23,42,0.06);padding:2px 6px;border-radius:6px">http://127.0.0.1:1234/v1</code></span>
+                  <button class="btn-ghost" id="btnCopiarUrl" type="button" onclick="copiarEndpoint()">Copiar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Baixador -->
+        <section class="sec-block" id="sec-baixador">
+          <div>
+            <h2 class="section-title">Baixador de vídeos</h2>
+            <p class="section-sub">Mantém o download funcionando no YouTube, Instagram, TikTok e Twitch.</p>
+          </div>
+          <div class="glass-card" style="display:flex;flex-direction:column;gap:14px">
+            <div class="row-inline" style="justify-content:space-between">
+              <div>
+                <div style="font-size:14px;font-weight:600">Versão 2026.11.23</div>
+                <p class="field-hint" style="margin-top:2px">O YouTube muda sempre. Se um link parar de baixar, atualize aqui.</p>
+              </div>
+              <button class="btn-secondary" id="btnAtualizarBaixador" type="button" onclick="atualizarBaixadorSimulado()">Atualizar o baixador</button>
+            </div>
+            <div class="field-group" style="padding-top:12px;border-top:1px solid var(--linha)">
+              <span class="field-label">Qualidade máxima do download</span>
+              <div>
+                <div class="seg-control" id="segQualidade">
+                  <div class="seg-indicator" id="segQualidadeInd"></div>
+                  <button class="seg-btn" type="button" data-qual="720p" aria-pressed="false">720p</button>
+                  <button class="seg-btn" type="button" data-qual="1080p" aria-pressed="true">1080p (recomendado)</button>
+                  <button class="seg-btn" type="button" data-qual="maxima" aria-pressed="false">Máxima</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Sobre -->
+        <section class="sec-block" id="sec-sobre">
+          <div>
+            <h2 class="section-title">Sobre</h2>
+          </div>
+          <div class="glass-card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <span class="brand-logo-wrap" style="width:52px;height:52px;border-radius:15px;padding:3px"><img src="__LOGO_DATA_URI__" alt="pup_cortes" style="border-radius:12px" /></span>
+            <div style="flex:1;min-width:180px">
+              <h3 class="card-title" style="margin:0;font-size:18px">pup_cortes</h3>
+              <p class="field-hint" style="margin-top:2px">Versão instalada: <strong>2.3.1</strong></p>
+            </div>
+            <div class="row-inline">
+              <button class="btn-secondary" type="button" onclick="api.procurarAtualizacao()">Procurar atualização</button>
+              <button class="btn-ghost" type="button" onclick="showToast('Abrindo o LEIA-ME.txt…')">Abrir LEIA-ME</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="unsaved-bar" id="unsavedBar">
+    <span style="font-size:13px;font-weight:600">Alterações não salvas</span>
+    <div class="row-inline">
+      <button class="btn-ghost subtle" type="button" onclick="descartarAlteracoes()">Descartar</button>
+      <button class="btn-primary" style="height:34px;padding:0 14px" type="button" onclick="salvarAlteracoes()">Salvar</button>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <aside class="proto-panel" id="protoPanel">
+    <button class="proto-toggle" type="button" onclick="document.getElementById('protoPanel').classList.toggle('is-open')">
+      Variação B · Estados
+    </button>
+    <div class="proto-drawer">
+      <div class="proto-row">
+        <span class="proto-label">Estado IA:</span>
+        <button class="proto-btn is-active" data-ia-state="pronta" onclick="setIAState('pronta', true)">IA pronta</button>
+        <button class="proto-btn" data-ia-state="desligada-vazio" onclick="setIAState('desligada-vazio', true)">IA desligada sem modelo</button>
+        <button class="proto-btn" data-ia-state="carregando" onclick="setIAState('carregando', true)">Carregando modelo</button>
+        <button class="proto-btn" data-ia-state="baixando-motor" onclick="setIAState('baixando-motor', true)">Baixando o motor</button>
+        <button class="proto-btn" data-ia-state="baixando-modelo" onclick="setIAState('baixando-modelo', true)">Baixando modelo (41%)</button>
+        <button class="proto-btn" data-ia-state="download-pausado" onclick="setIAState('download-pausado', true)">Download pausado</button>
+        <button class="proto-btn" data-ia-state="nao-coube" onclick="setIAState('nao-coube', true)">Não coube inteiro</button>
+        <button class="proto-btn" data-ia-state="porta-ocupada" onclick="setIAState('porta-ocupada', true)">Erro porta ocupada</button>
+      </div>
+      <div class="proto-row">
+        <span class="proto-label">Outros:</span>
+        <button class="proto-btn" id="btnProtoUnsaved" onclick="toggleUnsavedProto()">Alterações não salvas</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const CORES_LEGENDA = [
+      { id: "amarelo", nome: "amarelo", hex: "#FFE600" },
+      { id: "verde", nome: "verde", hex: "#3CFF3C" },
+      { id: "vermelho", nome: "vermelho", hex: "#FF3232" },
+      { id: "azul", nome: "azul", hex: "#28A0FF" },
+      { id: "laranja", nome: "laranja", hex: "#FF8C00" },
+      { id: "rosa", nome: "rosa", hex: "#FF69B4" },
+      { id: "roxo", nome: "roxo", hex: "#AA50FF" },
+      { id: "ciano", nome: "ciano", hex: "#00E6FF" },
+      { id: "branco", nome: "branco", hex: "#FFFFFF" }
+    ];
+
+    const MODELOS_PRONTOS = [
+      { id: "qwen35-9b", nome: "Qwen 3.5 9B", empresa: "Alibaba", arquivo: "Qwen3.5-9B-Q6_K.gguf", visao: true, gb: 7.8, placa_gb: 10, grupo: "recomendado", texto: "Fala e gameplay (tem visão). Bom em português. O mais equilibrado." },
+      { id: "gemma4-12b", nome: "Gemma 4 12B", empresa: "Google", arquivo: "gemma-4-12b-it-Q5_K_M.gguf", visao: true, gb: 8.0, placa_gb: 11, grupo: "recomendado", texto: "Escreve muito bem títulos e legendas. Também tem visão." },
+      { id: "qwen35-4b", nome: "Qwen 3.5 4B (leve)", empresa: "Alibaba", arquivo: "Qwen3.5-4B-Q5_K_M.gguf", visao: true, gb: 3.6, placa_gb: 6, grupo: "recomendado", texto: "Para placas de 6 a 8 GB. Mais rápido, mas escolhe os momentos pior." },
+      { id: "hunyuan-7b", nome: "Hunyuan 7B (Tencent)", empresa: "Tencent", arquivo: "tencent_Hunyuan-7B-Instruct-Q6_K.gguf", visao: false, so_fala: true, gb: 5.7, placa_gb: 7, grupo: "recomendado", texto: "Da Tencent. Leve e rápido. Só vídeos com fala (não tem visão para gameplay)." },
+      { id: "deepseek-r1-8b", nome: "DeepSeek R1 8B", empresa: "DeepSeek", arquivo: "DeepSeek-R1-0528-Qwen3-8B-Q6_K.gguf", visao: false, so_fala: true, pensa: true, gb: 6.3, placa_gb: 8, grupo: "recomendado", texto: "Raciocina antes de responder: escolhe bem, mas é mais lento. Só vídeos com fala." },
+      { id: "internvl35-8b", nome: "InternVL 3.5 8B", empresa: "Shanghai AI Lab", arquivo: "OpenGVLab_InternVL3_5-8B-Q6_K.gguf", visao: true, gb: 6.9, placa_gb: 8, grupo: "recomendado", texto: "Muito bom em ver imagens (gameplay). Português razoável." },
+      { id: "mimo-v26-9b", nome: "MiMo V2.6 9B (Xiaomi)", empresa: "Xiaomi", arquivo: "MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf", visao: true, gb: 8.1, placa_gb: 10, grupo: "recomendado", texto: "Feito em cima do Qwen 3.5 9B. Fala e gameplay (tem visão)." },
+      { id: "glm46v-flash", nome: "GLM 4.6V Flash", empresa: "Zhipu (Z.ai)", arquivo: "GLM-4.6V-Flash-Q6_K.gguf", visao: true, gb: 9.4, placa_gb: 11, grupo: "recomendado", texto: "Bom em texto e em ver imagens: fala e gameplay." },
+      { id: "kimi-vl-a3b", nome: "Kimi VL A3B", empresa: "Moonshot", arquivo: "Kimi-VL-A3B-Thinking-2506-Q4_K_M.gguf", visao: true, pensa: true, gb: 10.7, placa_gb: 12, grupo: "recomendado", texto: "O Kimi que cabe num PC. Tem visão. Raciocina antes de responder: mais lento." },
+      { id: "ernie-45-21b", nome: "ERNIE 4.5 21B (Baidu)", empresa: "Baidu", arquivo: "ERNIE-4.5-21B-A3B-PT-Q4_K_M.gguf", visao: false, so_fala: true, gb: 12.4, placa_gb: 14, grupo: "recomendado", texto: "Rápido para o tamanho, mas fica justo numa placa de 16 GB. Só vídeos com fala." },
+      { id: "gemma4-e4b", nome: "Gemma 4 E4B", empresa: "Google", arquivo: "gemma-4-E4B-it-Q5_K_M.gguf", visao: true, gb: 6.0, placa_gb: 7, grupo: "menor", texto: "Modelo pequeno. Funciona, mas escolhe momentos e escreve títulos pior que os recomendados." },
+      { id: "gemma4-e2b", nome: "Gemma 4 E2B", empresa: "Google", arquivo: "gemma-4-E2B-it-Q5_K_M.gguf", visao: true, gb: 4.1, placa_gb: 5, grupo: "menor", texto: "Modelo bem pequeno. Pode escolher momentos ruins e errar o formato da resposta." },
+      { id: "qwen35-2b", nome: "Qwen 3.5 2B", empresa: "Alibaba", arquivo: "Qwen3.5-2B-Q8_0.gguf", visao: true, gb: 2.5, placa_gb: 4, grupo: "menor", texto: "Muito pequeno. Só para PC bem fraco: os cortes saem fracos e às vezes dá erro." },
+      { id: "qwen35-08b", nome: "Qwen 3.5 0.8B", empresa: "Alibaba", arquivo: "Qwen3.5-0.8B-Q8_0.gguf", visao: true, gb: 1.0, placa_gb: 2, grupo: "menor", texto: "Minúsculo, só para teste. Quase sempre escolhe mal: não use para valer." },
+      { id: "gemma4-26b", nome: "Gemma 4 26B A4B", empresa: "Google", arquivo: "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf", visao: true, gb: 16.9, placa_gb: 19, grupo: "maior", texto: "Grande. Se não couber na placa, vai para a RAM: fica lento e pode travar o PC." },
+      { id: "qwen35-27b", nome: "Qwen 3.5 27B", empresa: "Alibaba", arquivo: "Qwen3.5-27B-Q4_K_M.gguf", visao: true, gb: 16.5, placa_gb: 18, grupo: "maior", texto: "Grande. Precisa de placa de 20 GB ou mais. Numa placa menor pode travar o PC." },
+      { id: "gemma4-31b", nome: "Gemma 4 31B", empresa: "Google", arquivo: "gemma-4-31B-it-Q4_K_M.gguf", visao: true, gb: 18.2, placa_gb: 21, grupo: "maior", texto: "Muito grande. Precisa de placa de 24 GB. Numa placa menor fica muito lento." },
+      { id: "qwen35-35b", nome: "Qwen 3.5 35B A3B", empresa: "Alibaba", arquivo: "Qwen3.5-35B-A3B-Q4_K_M.gguf", visao: true, gb: 21.3, placa_gb: 24, grupo: "maior", texto: "Muito grande. Precisa de placa de 24 GB e bastante RAM. Pode travar o PC." },
+      { id: "glm47-flash", nome: "GLM 4.7 Flash", empresa: "Zhipu", arquivo: "GLM-4.7-Flash-Q4_K_M.gguf", visao: false, so_fala: true, gb: 17.1, placa_gb: 19, grupo: "maior", texto: "Muito bom, mas precisa de placa de 20 GB ou mais. Só vídeos com fala." },
+      { id: "seed-oss-36b", nome: "Seed OSS 36B (ByteDance)", empresa: "ByteDance", arquivo: "Seed-OSS-36B-Instruct-Q4_K_M.gguf", visao: false, so_fala: true, pensa: true, gb: 20.3, placa_gb: 23, grupo: "maior", texto: "Precisa de placa de 24 GB e raciocina antes de responder. Só vídeos com fala." },
+      { id: "kimi-48b", nome: "Kimi Linear 48B", empresa: "Moonshot", arquivo: "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q4_K_M.gguf", visao: false, so_fala: true, gb: 28.0, placa_gb: 31, grupo: "maior", texto: "Precisa de placa de 32 GB ou muita RAM. Num PC comum fica lentíssimo. Só fala." }
+    ];
+
+    const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    const api = {
+      async lerAjustes() { return { cor: state.cor, credito: state.credito, qtd: state.qtd, assunto: state.assunto, qualidade: state.qualidade }; },
+      async salvarAjustes(dados) { await delay(220); return { ok: true, dados }; },
+      async situacaoIA() { return { estado: state.iaState, modelo: "Qwen 3.5 9B", inteiroNaPlaca: state.iaState !== "nao-coube", motor: { versao: "llama.cpp b12973" }, portaOcupada: state.iaState === "porta-ocupada" }; },
+      async memoria() { return { placa: { nome: "AMD Radeon RX 9060 XT", usadoGB: state.iaState === "desligada-vazio" ? 0.9 : 7.9, totalGB: 15.9 }, ram: { livreGB: state.iaState === "desligada-vazio" ? 5.7 : 7.5, totalGB: 15.9 } }; },
+      async meusModelos() { return state.localModels; },
+      async carregarModelo(arquivo, trocar = false) {
+        if (!trocar && arquivo.includes("gemma-4-12b")) return { perguntar: "Para carregar este, o LM Studio sai da frente. Continuar?" };
+        setIAState("carregando");
+        await delay(900);
+        state.localModels.forEach((m) => { m.carregado = m.arquivo === arquivo; });
+        setIAState("pronta");
+        return { ok: true };
+      },
+      async descarregarModelo() {
+        await delay(200);
+        state.localModels.forEach((m) => { m.carregado = false; });
+        setIAState("desligada-vazio");
+        showToast("Modelo descarregado.");
+      },
+      async testarModelo() {
+        await delay(450);
+        return { segundos: "1,8", resposta: "Tudo certo! Estou pronto para analisar falas e imagens do seu vídeo." };
+      },
+      async catalogo() { return MODELOS_PRONTOS; },
+      async baixarModelo(id) {
+        state.downloadModelId = id;
+        state.downloadPct = 41;
+        setIAState("baixando-modelo");
+      },
+      async pausarDownloadModelo() { setIAState("download-pausado"); },
+      async atualizarMotor() { showToast("Motor llama.cpp já está atualizado (b12973)."); },
+      async versaoBaixador() { return "2026.11.23"; },
+      async atualizarBaixador() { await delay(700); showToast("Baixador atualizado!"); },
+      async escolherPastaModelos() { showToast("Abriria seletor de pasta."); },
+      async abrirPastaModelos() { showToast("Abrindo pasta modelos."); },
+      async procurarAtualizacao() { showToast("Você já está na versão mais nova."); }
+    };
+
+    const state = {
+      activeSec: "legenda",
+      iaState: "pronta",
+      cor: "amarelo",
+      credito: "@next_level_pc",
+      qtd: 5,
+      assunto: "GTA VI",
+      qualidade: "1080p",
+      grupo: "recomendado",
+      unsaved: false,
+      avancado: false,
+      testResult: null,
+      confirmLoadId: null,
+      confirmCatalogWarnId: null,
+      downloadModelId: "qwen35-9b",
+      downloadPct: 41,
+      localModels: [
+        { arquivo: "Qwen3.5-9B-Q6_K.gguf", nome: "Qwen 3.5 9B", gb: 7.8, temVisao: true, carregado: true },
+        { arquivo: "gemma-4-12b-it-Q5_K_M.gguf", nome: "Gemma 4 12B", gb: 8.0, temVisao: true, carregado: false }
+      ]
+    };
+
+    const savedSnapshot = { cor: "amarelo", credito: "@next_level_pc", qtd: 5, assunto: "GTA VI", qualidade: "1080p" };
+
+    function fmtGB(n) { return n.toFixed(1).replace(".", ",") + " GB"; }
+
+    function moveIndicator(containerSel, activeSel, indId, instant = false) {
+      const c = document.querySelector(containerSel);
+      const a = c?.querySelector(activeSel);
+      const ind = document.getElementById(indId);
+      if (!c || !a || !ind) return;
+      if (instant) ind.style.transition = "none";
+      const left = a.getBoundingClientRect().left - c.getBoundingClientRect().left - 4;
+      ind.style.width = a.getBoundingClientRect().width + "px";
+      ind.style.transform = `translateX(${Math.max(0, left)}px)`;
+      if (instant) { void ind.offsetWidth; ind.style.transition = ""; }
+    }
+
+    function syncIndicators(instant = false) {
+      const btns = [...document.querySelectorAll(".rail-btn")];
+      const idx = btns.findIndex((b) => b.dataset.sec === state.activeSec);
+      const ind = document.getElementById("railInd");
+      if (ind && idx >= 0) {
+        if (instant) ind.style.transition = "none";
+        ind.style.transform = `translateY(${idx * 44}px)`;
+        if (instant) { void ind.offsetWidth; ind.style.transition = ""; }
+      }
+      moveIndicator("#segQtd", '.seg-btn[aria-pressed="true"]', "segQtdInd", instant);
+      moveIndicator("#segGrupo", '.seg-btn[aria-pressed="true"]', "segGrupoInd", instant);
+      moveIndicator("#segQualidade", '.seg-btn[aria-pressed="true"]', "segQualidadeInd", instant);
+    }
+
+    function setActiveRail(sec) {
+      state.activeSec = sec;
+      document.querySelectorAll(".rail-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.sec === sec));
+      syncIndicators(false);
+    }
+
+    function scrollToSec(sec) {
+      setActiveRail(sec);
+      document.getElementById("sec-" + sec)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Scrollspy na área de rolagem
+    document.getElementById("scrollPane").addEventListener("scroll", (e) => {
+      const top = e.target.scrollTop;
+      const secs = ["legenda", "cortes", "ia", "baixador", "sobre"];
+      let current = "legenda";
+      for (const s of secs) {
+        const el = document.getElementById("sec-" + s);
+        if (el && el.offsetTop - 90 <= top) current = s;
+      }
+      if (current !== state.activeSec) setActiveRail(current);
+    });
+
+    function renderSwatches() {
+      document.getElementById("swatchGrid").innerHTML = CORES_LEGENDA.map((c) => `
+        <button class="swatch-btn ${c.id === state.cor ? "is-selected" : ""}" type="button"
+                title="${c.nome}" style="background:${c.hex}" onclick="selectCor('${c.id}')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c.id === 'amarelo' || c.id === 'branco' || c.id === 'verde' || c.id === 'ciano' ? '#0F172A' : '#FFFFFF'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </button>
+      `).join("");
+      const active = CORES_LEGENDA.find((c) => c.id === state.cor);
+      document.getElementById("swatchName").textContent = active.nome;
+      document.getElementById("previewHighlight").style.color = active.hex;
+    }
+
+    function selectCor(id) { state.cor = id; renderSwatches(); checkUnsaved(); }
+
+    function renderIAHero() {
+      const card = document.getElementById("iaHeroCard");
+      const topDot = document.getElementById("topIaDot");
+      const topText = document.getElementById("topIaText");
+      const s = state.iaState;
+      const vramUsed = s === "desligada-vazio" || s === "baixando-motor" ? 0.9 : 7.9;
+      const ramFree = s === "desligada-vazio" ? 5.7 : 7.5;
+      const vramPct = Math.round((vramUsed / 15.9) * 100);
+      const ramPct = Math.round(((15.9 - ramFree) / 15.9) * 100);
+
+      let orbClass = "", orbIcon = `<span class="pulse-ring"></span>`, title = "", sub = "", actions = "", extraBar = "";
+
+      if (s === "pronta" || s === "baixando-modelo" || s === "download-pausado") {
+        topDot.dataset.st = "ok"; topText.textContent = "IA pronta";
+        title = "Qwen 3.5 9B carregado · inteiro na placa de vídeo";
+        sub = "Pronto para escolher os melhores trechos e escrever ganchos.";
+        actions = `<div class="row-inline"><button class="btn-secondary" type="button" onclick="api.descarregarModelo()">Descarregar</button><button class="btn-ghost" type="button" onclick="runTestModel()">Testar</button></div>`;
+      } else if (s === "desligada-vazio") {
+        topDot.dataset.st = "off"; topText.textContent = "IA desligada";
+        orbClass = "is-off";
+        orbIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><line x1="9" x2="15" y1="12" y2="12"/></svg>`;
+        title = "Nenhum modelo carregado. Escolha um abaixo.";
+        sub = "A inteligência artificial liga sozinha quando você iniciar os cortes.";
+      } else if (s === "carregando") {
+        topDot.dataset.st = "ok"; topText.textContent = "Ligando IA…";
+        orbClass = "is-loading"; orbIcon = `<span class="spin-ring"></span>`;
+        title = "Carregando na placa de vídeo… 12 s";
+        sub = "Preparando Qwen 3.5 9B na memória da GPU.";
+      } else if (s === "baixando-motor") {
+        topDot.dataset.st = "ok"; topText.textContent = "Preparando IA…";
+        orbClass = "is-loading"; orbIcon = `<span class="spin-ring"></span>`;
+        title = "Preparando a IA (só na primeira vez)…";
+        sub = "Baixando e configurando o motor llama.cpp para sua placa.";
+        extraBar = `<div class="progress-track"><div class="progress-fill" style="width:64%"></div></div>`;
+      } else if (s === "nao-coube") {
+        topDot.dataset.st = "warn"; topText.textContent = "IA lenta (RAM)";
+        orbClass = "is-warn";
+        orbIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
+        title = "Uma parte ficou no processador: vai ficar mais lento.";
+        sub = "O modelo escolhido é maior que a memória livre da placa de vídeo.";
+        actions = `<button class="btn-secondary" type="button" onclick="api.descarregarModelo()">Descarregar</button>`;
+      } else if (s === "porta-ocupada") {
+        topDot.dataset.st = "err"; topText.textContent = "Porta ocupada";
+        orbClass = "is-err";
+        orbIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`;
+        title = "Outro programa está usando a IA. Feche-o.";
+        sub = "A porta 1234 já está ocupada (ex.: LM Studio aberto).";
+        actions = `<button class="btn-secondary" type="button" onclick="setIAState('pronta', true)">Tentar de novo</button>`;
+      }
+
+      card.innerHTML = `
+        <div class="ia-hero-top">
+          <div class="ia-hero-status">
+            <span class="status-orb ${orbClass}">${orbIcon}</span>
+            <div>
+              <h3 class="hero-state-title">${title}</h3>
+              <p class="hero-state-sub">${sub}</p>
+            </div>
+          </div>
+          ${actions}
+        </div>
+        ${extraBar}
+        <div class="meters-grid">
+          <div class="meter-box">
+            <div class="meter-head">
+              <span class="meter-name">AMD Radeon RX 9060 XT</span>
+              <span class="meter-val">${fmtGB(vramUsed).replace(" GB","")} de 15,9 GB</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" style="width:${vramPct}%"></div></div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-head">
+              <span class="meter-name">Memória RAM livre</span>
+              <span class="meter-val">${fmtGB(ramFree).replace(" GB","")} de 15,9 GB</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" style="width:${ramPct}%"></div></div>
+          </div>
+        </div>
+        <div class="test-bubble ${state.testResult ? "is-visible" : ""}">
+          ${state.testResult ? `<span style="font-size:11.5px;font-weight:600;color:var(--azul)">Respondeu em ${state.testResult.segundos} s</span><span>${state.testResult.resposta}</span>` : ""}
+        </div>`;
+    }
+
+    async function runTestModel() { state.testResult = await api.testarModelo(); renderIAHero(); }
+
+    function renderLocalModels() {
+      const box = document.getElementById("localModelsContainer");
+      if (state.iaState === "desligada-vazio") {
+        box.innerHTML = `<div class="empty-models-box"><p style="margin:0;font-size:13px">Você ainda não tem nenhum modelo. Baixe um abaixo — o marcado com <strong>★</strong> é o melhor para o seu PC.</p></div>`;
+        return;
+      }
+      box.innerHTML = `<div class="local-models-list">` + state.localModels.map((m) => `
+        <div class="local-model-card">
+          <div class="local-model-row">
+            <div>
+              <div style="font-weight:600;font-size:14px">${m.nome}</div>
+              <div style="font-size:11.5px;color:var(--texto-2)">${m.arquivo} · ${fmtGB(m.gb)}</div>
+            </div>
+            <div class="row-inline">
+              <span class="chip ${m.temVisao ? "chip-ok" : "chip-neutral"}">${m.temVisao ? "Tem visão" : "Só fala"}</span>
+              ${m.carregado && state.iaState === "pronta" ? `<span class="chip chip-ok">✓ Carregado</span>` : `<button class="btn-secondary" type="button" onclick="tentarCarregar('${m.arquivo}')">Carregar</button>`}
+            </div>
+          </div>
+          ${state.confirmLoadId === m.arquivo ? `
+            <div class="inline-confirm">
+              <span>Para carregar este, o LM Studio sai da frente. Continuar?</span>
+              <div class="row-inline">
+                <button class="btn-ghost subtle" type="button" onclick="state.confirmLoadId=null;renderLocalModels()">Cancelar</button>
+                <button class="btn-secondary" type="button" onclick="state.confirmLoadId=null;api.carregarModelo('${m.arquivo}', true)">Continuar</button>
+              </div>
+            </div>` : ""}
+        </div>`).join("") + `</div>`;
+    }
+
+    async function tentarCarregar(arquivo) {
+      const res = await api.carregarModelo(arquivo, false);
+      if (res?.perguntar) { state.confirmLoadId = arquivo; renderLocalModels(); }
+    }
+
+    function compatibilidadeChip(m) {
+      const downloaded = state.localModels.some((l) => l.arquivo === m.arquivo) && state.iaState !== "desligada-vazio";
+      if (m.id === "qwen35-9b") return { cls: "chip-brand", label: "★ Recomendado", warn: null };
+      if (downloaded) return { cls: "chip-ok", label: "Já baixado", warn: null };
+      if (m.placa_gb > 16.4) return { cls: "chip-err", label: "⚠ Não cabe: pode travar", warn: "err" };
+      if (m.grupo === "menor") return { cls: "chip-warn", label: "⚠ Fraco: pode dar erro", warn: "warn" };
+      if (m.pensa) return { cls: "chip-warn", label: "⚠ Lento: pensa antes", warn: "warn" };
+      if (m.so_fala) return { cls: "chip-neutral", label: "Compatível (só fala)", warn: null };
+      return { cls: "chip-ok", label: "Compatível", warn: null };
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const items = MODELOS_PRONTOS.filter((m) => m.grupo === state.grupo);
+      grid.innerHTML = items.map((m) => {
+        const c = compatibilidadeChip(m);
+        const isDownloading = state.iaState === "baixando-modelo" && state.downloadModelId === m.id;
+        const isPaused = state.iaState === "download-pausado" && state.downloadModelId === m.id;
+        const isWarnOpen = state.confirmCatalogWarnId === m.id;
+        let footerHtml = `<div class="row-inline" style="justify-content:space-between"><span class="chip ${c.cls}">${c.label}</span><button class="btn-secondary" type="button" onclick="clicarBaixarModelo('${m.id}')">Baixar</button></div>`;
+        if (isDownloading) {
+          footerHtml = `<div style="display:flex;flex-direction:column;gap:6px"><div class="progress-track"><div class="progress-fill" style="width:${state.downloadPct}%"></div></div><div class="row-inline" style="justify-content:space-between;font-size:12px;color:var(--texto-2)"><span>3,2 de ${fmtGB(m.gb)} · ${state.downloadPct}% · ~4 min</span><button class="btn-ghost subtle" style="padding:2px 8px" type="button" onclick="api.pausarDownloadModelo('${m.id}')">Pausar</button></div></div>`;
+        } else if (isPaused) {
+          footerHtml = `<div style="display:flex;flex-direction:column;gap:6px"><div class="progress-track"><div class="progress-fill" style="width:${state.downloadPct}%;opacity:0.55"></div></div><div class="row-inline" style="justify-content:space-between;font-size:12px;color:var(--texto-2)"><span>Pausado em ${state.downloadPct}%</span><button class="btn-secondary" type="button" onclick="api.baixarModelo('${m.id}')">Continuar de onde parou</button></div></div>`;
+        } else if (isWarnOpen) {
+          footerHtml = `<div class="model-inline-warn ${c.warn || "warn"}"><span>${m.texto}</span><div class="row-inline" style="justify-content:flex-end"><button class="btn-ghost subtle" type="button" onclick="state.confirmCatalogWarnId=null;renderCatalog()">Cancelar</button><button class="btn-secondary" type="button" onclick="state.confirmCatalogWarnId=null;api.baixarModelo('${m.id}')">Baixar mesmo assim</button></div></div>`;
+        }
+        return `
+          <article class="model-card ${m.id === "qwen35-9b" ? "is-recommended" : ""}">
+            <div>
+              <div class="model-card-top">
+                <div><h4 class="model-name">${m.nome}</h4><span class="model-company">${m.empresa}</span></div>
+                <span class="chip chip-neutral">${m.visao ? "Visão + Fala" : "Só fala"}</span>
+              </div>
+              <p class="model-desc" style="margin-top:6px">${m.texto}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="model-meta"><span>Tamanho: <strong>${fmtGB(m.gb)}</strong></span><span>·</span><span>Placa mínima: <strong>${m.placa_gb} GB</strong></span></div>
+              ${footerHtml}
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function clicarBaixarModelo(id) {
+      const m = MODELOS_PRONTOS.find((x) => x.id === id);
+      const c = compatibilidadeChip(m);
+      if (c.warn) { state.confirmCatalogWarnId = id; renderCatalog(); return; }
+      api.baixarModelo(id);
+    }
+
+    function toggleAvancado() {
+      state.avancado = !state.avancado;
+      document.getElementById("advDrawer").classList.toggle("is-open", state.avancado);
+      document.getElementById("advChevron").textContent = state.avancado ? "Esconder ▴" : "Mostrar ▾";
+    }
+
+    function copiarEndpoint() {
+      navigator.clipboard?.writeText("http://127.0.0.1:1234/v1").catch(() => {});
+      const btn = document.getElementById("btnCopiarUrl");
+      btn.textContent = "Copiado ✓";
+      setTimeout(() => { btn.textContent = "Copiar"; }, 2000);
+    }
+
+    async function atualizarBaixadorSimulado() {
+      const btn = document.getElementById("btnAtualizarBaixador");
+      btn.disabled = true; btn.textContent = "Atualizando…";
+      await api.atualizarBaixador();
+      btn.disabled = false; btn.textContent = "Atualizar o baixador";
+    }
+
+    function checkUnsaved() {
+      const dirty = state.cor !== savedSnapshot.cor || state.credito !== savedSnapshot.credito || state.qtd !== savedSnapshot.qtd || state.assunto !== savedSnapshot.assunto || state.qualidade !== savedSnapshot.qualidade;
+      state.unsaved = dirty;
+      document.getElementById("unsavedBar").classList.toggle("is-visible", dirty);
+      document.getElementById("btnProtoUnsaved").classList.toggle("is-active", dirty);
+    }
+
+    function toggleUnsavedProto() {
+      state.unsaved = !state.unsaved;
+      document.getElementById("unsavedBar").classList.toggle("is-visible", state.unsaved);
+      document.getElementById("btnProtoUnsaved").classList.toggle("is-active", state.unsaved);
+    }
+
+    function descartarAlteracoes() {
+      Object.assign(state, savedSnapshot);
+      document.getElementById("inputCredito").value = state.credito;
+      document.getElementById("previewCredit").textContent = state.credito;
+      document.getElementById("inputAssunto").value = state.assunto;
+      renderSwatches(); syncSegButtons("#segQtd", "qtd", String(state.qtd)); syncSegButtons("#segQualidade", "qual", state.qualidade);
+      checkUnsaved(); showToast("Alterações descartadas.");
+    }
+
+    async function salvarAlteracoes() {
+      await api.salvarAjustes({ cor: state.cor, credito: state.credito, qtd: state.qtd, assunto: state.assunto, qualidade: state.qualidade });
+      Object.assign(savedSnapshot, { cor: state.cor, credito: state.credito, qtd: state.qtd, assunto: state.assunto, qualidade: state.qualidade });
+      state.unsaved = false;
+      document.getElementById("unsavedBar").classList.remove("is-visible");
+      document.getElementById("btnProtoUnsaved").classList.remove("is-active");
+      showToast("Salvo ✓");
+    }
+
+    function syncSegButtons(containerSel, attr, val) {
+      document.querySelectorAll(`${containerSel} .seg-btn`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === val)));
+      syncIndicators(false);
+    }
+
+    function setIAState(next, scrollToIA = false) {
+      state.iaState = next;
+      document.querySelectorAll("[data-ia-state]").forEach((b) => b.classList.toggle("is-active", b.dataset.iaState === next));
+      renderIAHero(); renderLocalModels(); renderCatalog();
+      if (scrollToIA) scrollToSec("ia");
+    }
+
+    function showToast(msg) {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<span style="width:8px;height:8px;border-radius:99px;background:var(--azul)"></span><span>${msg}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 200); }, 3600);
+    }
+
+    document.getElementById("inputCredito").addEventListener("input", (e) => {
+      state.credito = e.target.value;
+      document.getElementById("previewCredit").textContent = state.credito || "@nomedocanal";
+      checkUnsaved();
+    });
+    document.getElementById("inputAssunto").addEventListener("input", (e) => { state.assunto = e.target.value; checkUnsaved(); });
+    document.querySelectorAll("#segQtd .seg-btn").forEach((b) => b.addEventListener("click", () => { state.qtd = Number(b.dataset.qtd); syncSegButtons("#segQtd", "qtd", String(state.qtd)); checkUnsaved(); }));
+    document.querySelectorAll("#segQualidade .seg-btn").forEach((b) => b.addEventListener("click", () => { state.qualidade = b.dataset.qual; syncSegButtons("#segQualidade", "qual", state.qualidade); checkUnsaved(); }));
+    document.querySelectorAll("#segGrupo .seg-btn").forEach((b) => b.addEventListener("click", () => { state.grupo = b.dataset.grupo; syncSegButtons("#segGrupo", "grupo", state.grupo); renderCatalog(); }));
+
+    window.addEventListener("resize", () => syncIndicators(true));
+    window.addEventListener("load", () => syncIndicators(true));
+
+    renderSwatches(); renderIAHero(); renderLocalModels(); renderCatalog();
+    syncIndicators(true);
+    requestAnimationFrame(() => syncIndicators(true));
+  </script>
+</body>
+</html>

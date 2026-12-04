@@ -5,4 +5,5 @@ requests
 pillow>=10.1
 yt-dlp[default]
 deno
+pywebview>=5.3  # a janela nova (usa o WebView2 do Windows)
 pystray  # so para o vigia do WhatsApp (opcional)

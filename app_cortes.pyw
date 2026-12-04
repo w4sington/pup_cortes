@@ -152,6 +152,15 @@ def preparar_fixar(raiz):
     """Para "Fixar na barra de tarefas" abrir o pup_cortes.exe (com a logo)
     e nao o Python sozinho: grava na janela o comando, o nome e o icone de
     reabrir (propriedades System.AppUserModel.* do Windows)."""
+    try:
+        import ctypes
+        fixar_na_barra(ctypes.windll.user32.GetParent(raiz.winfo_id()))  # a moldura, nao o miolo do Tk
+    except Exception:
+        registrar_erro(traceback.format_exc())
+
+
+def fixar_na_barra(hwnd):
+    """O mesmo do preparar_fixar, para qualquer janela (a nova tambem usa)."""
     exe = cortes.BASE / "pup_cortes.exe"
     if os.name != "nt" or not exe.exists():
         return
@@ -175,7 +184,6 @@ def preparar_fixar(raiz):
             ctypes.oledll.ole32.CLSIDFromString(texto, ctypes.byref(g))
             return g
 
-        hwnd = ctypes.windll.user32.GetParent(raiz.winfo_id())  # a moldura da janela, nao o miolo do Tk
         loja = ctypes.c_void_p()
         ctypes.oledll.shell32.SHGetPropertyStoreForWindow(
             wintypes.HWND(hwnd), ctypes.byref(guid("{886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99}")), ctypes.byref(loja))
@@ -3569,7 +3577,10 @@ class JanelaAjustes(tk.Toplevel):
 # ----------------------------------------------------------------------------
 
 class App:
-    def __init__(self, video=None):
+    def __init__(self, video=None, aba=None, pronto=None):
+        """`aba`/`pronto`: aberta pela janela nova (Postagens, Contas ou "Programar"):
+        e uma janela a mais, entao nao liga o vigia nem empurra as postagens."""
+        secundaria = bool(aba or pronto)
         global ESCALA
         try:  # letras nitidas em tela com zoom do Windows
             import ctypes
@@ -3615,16 +3626,21 @@ class App:
         self.postagens_pendentes, self.empurrando = None, False
         self.nichos = []
         self.raiz.after(50, self.olhar_fila)
-        if SITE:
+        if SITE and not secundaria:
             self.raiz.after(8000, self.vigiar_postagens)
         # O vigia do WhatsApp (icones ocultos, perto do relogio) liga junto com o
         # app, se este PC ja tem a senha do site. Se ja estiver ligado, nada muda.
-        if zap and zap.senha(self.cfg):
+        if zap and zap.senha(self.cfg) and not secundaria:
             self.raiz.after(1500, lambda: self.em_segundo_plano(controle.ligar_vigia, lambda r: None))
         self.atualizacao = None
-        self.raiz.after(4000, self.procurar_atualizacao)
+        if not secundaria:
+            self.raiz.after(4000, self.procurar_atualizacao)
 
-        if self.erro_ffmpeg:
+        if aba in self.telas and aba in ("postagens", "contas"):
+            self.ir(aba)
+        elif pronto and Path(pronto).is_dir():
+            self.ir("pronto", pasta=Path(pronto))
+        elif self.erro_ffmpeg:
             self.ir("erro", titulo="Falta instalar uma peça", texto=formatar.texto_erro(self.erro_ffmpeg))
         elif controle.rodando_agora():
             self.ir("trabalhando")  # corte comecado pelo WhatsApp ou pelo .bat
@@ -3975,10 +3991,36 @@ class App:
         self.raiz.destroy()
 
 
+def argumentos(lista):
+    """pup_cortes.exe [video] [--classico] [--aba postagens|contas] [--pronto pasta]"""
+    video, aba, pronto, classico = None, None, None, False
+    i = 0
+    while i < len(lista):
+        a = lista[i]
+        if a == "--classico":
+            classico = True
+        elif a == "--aba" and i + 1 < len(lista):
+            aba, i = lista[i + 1], i + 1
+        elif a == "--pronto" and i + 1 < len(lista):
+            pronto, i = lista[i + 1], i + 1
+        elif not a.startswith("--") and video is None:
+            video = a
+        i += 1
+    return video, aba, pronto, classico
+
+
 def main():
-    video = sys.argv[1] if len(sys.argv) > 1 else None
+    video, aba, pronto, classico = argumentos(sys.argv[1:])
+    # A janela nova (HTML, ver app_web.py). Sem o pywebview ou o WebView2, abre a classica.
+    if not classico and not os.environ.get("PUP_CORTES_CLASSICO"):
+        try:
+            import app_web
+            app_web.rodar(sys.modules[__name__], video)
+            return 0
+        except Exception:
+            registrar_erro("Janela nova nao abriu, usando a classica:\n" + traceback.format_exc())
     try:
-        App(video).raiz.mainloop()
+        App(video, aba, pronto).raiz.mainloop()
     except Exception:
         registrar_erro(traceback.format_exc())
         try:
