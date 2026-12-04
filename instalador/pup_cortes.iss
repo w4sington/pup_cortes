@@ -13,8 +13,10 @@
 ;   - videos, cortes e logs ficam em Documentos\Pup Cortes (o arquivo instalado.txt
 ;     avisa o cortes.py disso).
 
+; A versao (ex.: 2026.12.04.1530) vem do GERAR_INSTALADOR.bat; o app compara ela com o
+; ultimo Release do GitHub (tag v<versao>) para avisar que tem atualizacao.
 #ifndef Versao
-  #define Versao GetDateTimeString('yyyy.mm.dd', '', '')
+  #define Versao GetDateTimeString('yyyy.mm.dd.hhnn', '', '')
 #endif
 #define Nome "Pup Cortes"
 #define Src ".."
@@ -114,6 +116,7 @@ Type: filesandordirs; Name: "{app}\motor_ia"
 Type: filesandordirs; Name: "{app}\__pycache__"
 Type: filesandordirs; Name: "{app}\app_arquivos"
 Type: files; Name: "{app}\configuracoes.ini"
+Type: files; Name: "{app}\versao.txt"
 Type: dirifempty; Name: "{app}"
 
 [Messages]
@@ -135,6 +138,7 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
+    SaveStringToFile(ExpandConstant('{app}\versao.txt'), '{#Versao}', False);
     WizardForm.StatusLabel.Caption := 'Instalando os componentes (Python, IA e FFmpeg). Acompanhe na janela preta...';
     while not InstalarComponentes() do
     begin

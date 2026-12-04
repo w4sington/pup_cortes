@@ -90,3 +90,4 @@ echo ============================================================
 git log --no-merges --format="  - %%s" %ANTES%..%DEPOIS%
 echo.
 pause
+if exist "pup_cortes.exe" start "" "pup_cortes.exe"

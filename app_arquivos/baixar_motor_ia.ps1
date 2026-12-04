@@ -35,6 +35,15 @@ if ((Test-Path (Join-Path $destino "llama-server.exe")) -and (Test-Path $atual) 
     exit 0
 }
 
+# Com um modelo carregado, o motor esta aberto e o Windows nao deixa trocar: fica o atual
+$aberto = Get-Process llama-server -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith($destino, [StringComparison]::OrdinalIgnoreCase) }
+if ($aberto -and (Test-Path (Join-Path $destino "llama-server.exe"))) {
+    Write-Host "   O motor de IA esta em uso (modelo carregado): fica a versao atual."
+    Write-Host "   Para atualizar depois: app > Ajustes > Atualizar o motor de IA."
+    exit 0
+}
+
 Write-Host "   Baixando o motor de IA $versao (uns $([int]($arquivo.size / 1MB)) MB)..."
 & curl.exe -L --fail --retry 3 -o $zip $arquivo.browser_download_url
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $zip)) { Write-Host "   O download falhou." -ForegroundColor Red; exit 1 }

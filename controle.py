@@ -1526,3 +1526,101 @@ def baixar_video(url, pasta=None, altura=1080, progresso=None, parar=None):
     if arquivo and Path(arquivo).exists():
         return Path(arquivo)
     raise cortes.ErroAmigavel(_explicar_erro(erros, list(cauda)))
+
+
+# ----------------------------------------------------------------------------
+# Atualizacoes (o app avisa quando tem versao nova no GitHub)
+# ----------------------------------------------------------------------------
+# Dois jeitos, conforme como o programa foi instalado:
+#   - pelo Setup (tem instalado.txt): compara o versao.txt (que o Setup grava) com o
+#     ultimo Release do GitHub; atualizar = baixar o Setup_PupCortes.exe novo e abrir;
+#   - pelo Git (tem a pasta .git): compara com o main do GitHub; atualizar = o
+#     7_ATUALIZAR.bat (git pull, componentes, motor de IA).
+
+REPO_GITHUB = "w4sington/pup_cortes"
+ARQ_VERSAO = cortes.BASE / "versao.txt"
+NOME_SETUP = "Setup_PupCortes.exe"
+
+
+def versao_instalada():
+    try:
+        return ARQ_VERSAO.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def _numeros(versao):
+    return tuple(int(n) for n in re.findall(r"\d+", versao or ""))
+
+
+def _git(*args, timeout=60):
+    return subprocess.run(["git", *args], cwd=str(cortes.BASE), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=timeout,
+                          stdin=subprocess.DEVNULL, creationflags=sem_janela())
+
+
+def verificar_atualizacao():
+    """None (sem novidade ou sem internet) ou {"jeito": "setup"|"git", "versao",
+    "novidades": [textos], "url": endereco do Setup novo}."""
+    if cortes.INSTALADO:
+        import requests
+        try:
+            r = requests.get(f"https://api.github.com/repos/{REPO_GITHUB}/releases/latest",
+                             headers={"Accept": "application/vnd.github+json"}, timeout=15)
+            if r.status_code != 200:
+                return None
+            dados = r.json()
+        except Exception:
+            return None
+        nova = str(dados.get("tag_name") or "").lstrip("vV")
+        url = next((a.get("browser_download_url") for a in dados.get("assets", [])
+                    if a.get("name") == NOME_SETUP), None)
+        if not url or _numeros(nova) <= _numeros(versao_instalada()):
+            return None
+        novidades = [l.strip(" -*•\t") for l in str(dados.get("body") or "").splitlines() if l.strip(" -*•\t")]
+        return {"jeito": "setup", "versao": nova, "novidades": novidades[:12], "url": url}
+
+    if not (cortes.BASE / ".git").exists() or not shutil.which("git"):
+        return None
+    try:
+        if _git("fetch", "-q", "origin").returncode != 0:
+            return None
+        r = _git("log", "--no-merges", "--format=%s", "HEAD..origin/main")
+    except Exception:
+        return None
+    novidades = [l.strip() for l in r.stdout.splitlines() if l.strip()]
+    if r.returncode != 0 or not novidades:
+        return None
+    return {"jeito": "git", "versao": f"{len(novidades)} novidade(s)", "novidades": novidades[:12], "url": ""}
+
+
+def baixar_setup_novo(info, progresso=lambda feito, total: None):
+    """Baixa o Setup novo para a pasta temporaria e devolve o caminho."""
+    import requests
+    import tempfile
+    destino = Path(tempfile.gettempdir()) / f"Setup_PupCortes_{info['versao']}.exe"
+    try:
+        with requests.get(info["url"], stream=True, timeout=(20, 120)) as r:
+            r.raise_for_status()
+            total = int(r.headers.get("content-length") or 0)
+            feito = 0
+            with open(destino, "wb") as f:
+                for pedaco in r.iter_content(chunk_size=256 * 1024):
+                    f.write(pedaco)
+                    feito += len(pedaco)
+                    progresso(feito, total)
+    except Exception as e:
+        raise cortes.ErroAmigavel(f"Não consegui baixar a atualização ({str(e)[:150]}).")
+    if total and destino.stat().st_size != total:
+        raise cortes.ErroAmigavel("A atualização veio incompleta. Tente de novo.")
+    return destino
+
+
+def abrir_atualizador(info, setup=None):
+    """Abre o Setup novo (ou o 7_ATUALIZAR.bat) numa janela propria. Quem chama fecha o app."""
+    if info["jeito"] == "setup":
+        os.startfile(str(setup))   # o Setup pede permissao de administrador (o aviso do Windows)
+        return
+    bat = cortes.BASE / "7_ATUALIZAR.bat"
+    subprocess.Popen(["cmd", "/c", "start", "Atualizar o pup_cortes", str(bat)], cwd=str(cortes.BASE),
+                     creationflags=sem_janela())

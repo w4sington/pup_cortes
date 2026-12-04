@@ -3621,6 +3621,8 @@ class App:
         # app, se este PC ja tem a senha do site. Se ja estiver ligado, nada muda.
         if zap and zap.senha(self.cfg):
             self.raiz.after(1500, lambda: self.em_segundo_plano(controle.ligar_vigia, lambda r: None))
+        self.atualizacao = None
+        self.raiz.after(4000, self.procurar_atualizacao)
 
         if self.erro_ffmpeg:
             self.ir("erro", titulo="Falta instalar uma peça", texto=formatar.texto_erro(self.erro_ffmpeg))
@@ -3675,6 +3677,22 @@ class App:
             self.abas[chave] = (r, filete)
         self.aba_atual = "cortes"
         tk.Frame(self.raiz, bg=CIANO, height=px(2)).pack(side="top", fill="x")
+
+        # Faixa "Atualizacao disponivel" (so aparece quando tem versao nova)
+        AMARELO = "#FFF4CE"
+        self.faixa_atualizacao = tk.Frame(self.raiz, bg=AMARELO)
+        linha = tk.Frame(self.faixa_atualizacao, bg=AMARELO)
+        linha.pack(fill="x", padx=px(20), pady=px(7))
+        self.texto_atualizacao = tk.Label(linha, text="", bg=AMARELO, fg=TEXTO, font=fonte(10, "semi"), anchor="w")
+        self.texto_atualizacao.pack(side="left")
+        self.l_depois = link(linha, "Depois", self.esconder_atualizacao, tam=10)
+        self.l_depois.pack(side="right")
+        self.b_atualizar = Botao(linha, "Atualizar agora", self.atualizar_agora, largura=140, altura=28,
+                                 principal=True)
+        self.b_atualizar.pack(side="right", padx=(0, px(14)))
+        self.l_novidades = link(linha, "Ver novidades", self.ver_novidades, tam=10)
+        self.l_novidades.pack(side="right", padx=(0, px(14)))
+        tk.Frame(self.faixa_atualizacao, bg="#E8D9A0", height=1).pack(side="bottom", fill="x")
 
         status = tk.Frame(self.raiz, bg=FACE)
         status.pack(side="bottom", fill="x")
@@ -3869,6 +3887,71 @@ class App:
             return
         self.proc = controle.iniciar_cortes([video], SCRIPT, qtd=qtd, tipo=tipo)
         self.telas["trabalhando"].comecou()
+
+    # --- atualizacao -----------------------------------------------------------------
+    def procurar_atualizacao(self):
+        """Pergunta ao GitHub se tem versao nova (sem travar a janela)."""
+        self.em_segundo_plano(controle.verificar_atualizacao, self.mostrar_atualizacao)
+
+    def mostrar_atualizacao(self, info):
+        if isinstance(info, Exception) or not info:
+            return
+        self.atualizacao = info
+        versao = f"versão {info['versao']}" if info["jeito"] == "setup" else info["versao"]
+        self.texto_atualizacao.config(text=f"🔔  Atualização disponível ({versao}).")
+        self.faixa_atualizacao.pack(side="top", fill="x", before=self.meio)
+
+    def esconder_atualizacao(self):
+        self.faixa_atualizacao.pack_forget()
+
+    def ver_novidades(self):
+        info = self.atualizacao
+        if not info:
+            return
+        lista = "\n".join(f"  • {n}" for n in info["novidades"]) or "  (sem descrição)"
+        if messagebox.askyesno(NOME, f"O que tem de novo:\n\n{lista}\n\nAtualizar agora?", parent=self.raiz):
+            self.atualizar_agora()
+
+    def atualizar_agora(self):
+        info = self.atualizacao
+        if not info or getattr(self, "atualizando", False):
+            return
+        if controle.rodando_agora() or (self.proc is not None and self.proc.poll() is None):
+            messagebox.showinfo(NOME, "Espere os cortes terminarem para atualizar.", parent=self.raiz)
+            return
+        if info["jeito"] == "git":
+            if not messagebox.askyesno(NOME, "Vai abrir a janela de atualização e o app fecha.\n"
+                                             "Quando terminar, abra o pup_cortes de novo.\n\nContinuar?",
+                                       parent=self.raiz):
+                return
+            controle.abrir_atualizador(info)
+            self.raiz.destroy()
+            return
+        if not messagebox.askyesno(NOME, f"Baixar e instalar a versão {info['versao']}?\n\n"
+                                         "O app fecha e o instalador abre (o Windows pede permissão). "
+                                         "Suas configurações, vídeos e modelos de IA são mantidos.",
+                                   parent=self.raiz):
+            return
+        self.atualizando = True
+        self.b_atualizar.ativar(False)
+
+        def progresso(feito, total):
+            pct = f" {100 * feito / total:.0f}%" if total else ""
+            self.fila.put((lambda t: self.texto_atualizacao.config(text=t), f"Baixando a atualização...{pct}"))
+
+        def pronto(setup):
+            self.atualizando = False
+            self.b_atualizar.ativar(True)
+            if isinstance(setup, Exception):
+                self.texto_atualizacao.config(text=f"⚠  {setup}")
+                return
+            try:
+                controle.abrir_atualizador(info, setup)
+            except OSError as e:
+                self.texto_atualizacao.config(text=f"⚠  Não consegui abrir o instalador ({e}).")
+                return
+            self.raiz.destroy()
+        self.em_segundo_plano(lambda: controle.baixar_setup_novo(info, progresso), pronto)
 
     # --- erros e fechar ----------------------------------------------------------------
     def erro_inesperado(self, tipo, valor, tb):
